@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MAI-Home · Portaal voor woningcorporaties</title>
+    <script>
+      // Applied before first paint so the correct theme is never repainted.
+      // A flash of the wrong theme is not cosmetic here — it is a chart
+      // redrawing its colours in front of the reader.
+      (function () {
+        try {
+          var t = localStorage.getItem('maihome-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

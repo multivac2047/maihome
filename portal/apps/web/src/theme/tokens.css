@@ -1,0 +1,343 @@
+/* Faces are bundled from the host, not fetched: the CSP forbids external
+   origins, and a portal that leaks which regions an association browses to a
+   font CDN would be a strange place to draw the line.
+
+   Ubuntu Condensed for display — a surveyor's stencil, narrow enough to set
+   long Dutch headings without shrinking them. Lato for body: humanist, warm at
+   12px, and it holds up in the dense figure labels. Mono for anything the
+   reader might compare digit by digit. */
+@font-face { font-family:"MH Display"; src:url("/fonts/UbuntuCondensed-Regular.ttf") format("truetype");
+  font-weight:400; font-display:swap }
+@font-face { font-family:"MH Body"; src:url("/fonts/Lato-Regular.ttf") format("truetype");
+  font-weight:400; font-display:swap }
+@font-face { font-family:"MH Body"; src:url("/fonts/Lato-Medium.ttf") format("truetype");
+  font-weight:500; font-display:swap }
+@font-face { font-family:"MH Body"; src:url("/fonts/Lato-Bold.ttf") format("truetype");
+  font-weight:700; font-display:swap }
+@font-face { font-family:"MH Body"; src:url("/fonts/Lato-Black.ttf") format("truetype");
+  font-weight:900; font-display:swap }
+
+/* MAI-Home portal — design tokens.
+ *
+ * Light and dark are two SELECTED palettes, not an inversion. The categorical
+ * hues are the same eight, re-stepped for each surface and validated as a set
+ * against that surface (worst adjacent CVD ΔE 9.2 light).
+ *
+ * "Futuristic" here is earned by precision and density, not by glow. There are
+ * no gradients on data marks, no drop shadows on bars, no 3D. The only
+ * atmospheric effect is on chrome, never on anything a reader measures.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --surface-0: #EDEEF0;
+  --surface-1: #FAFBFC;
+  --surface-2: #ffffff;
+  --surface-sunken: #E4E7EB;
+  --border: #D6DAE0;
+  --border-strong: #AFB7C2;
+
+  /* ink — text NEVER wears a series colour */
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #74736e;
+
+  /* categorical, validated order */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+
+  /* diverging: blue <-> red with a GREY midpoint. Not blue<->aqua: two cool
+     hues make the midpoint read as a value rather than as "neither". */
+  --diverge-neg: #d03b3b;   /* asserted defect  */
+  --diverge-mid: #f0efec;   /* neutral mention  */
+  --diverge-pos: #2a78d6;   /* unresolved question */
+
+  /* status — reserved, never reused as a series */
+  /* Light values, chosen against paper. Dark re-declares all four below —
+     previously --status-warning was declared here only, so its dark value was
+     an accident rather than a choice. */
+  --status-good: #0A7D33;
+  --status-warning: #96631A;
+  --status-serious: #A24B22;
+  --status-critical: #B02525;
+
+  /* suppression is its own visual language, distinct from "no data" */
+  --suppressed-ink: #74736e;
+  --suppressed-hatch: #c9cbc6;
+
+  --grid: #E4E7EB;
+  --focus: #2a78d6;
+  --ochre: #B4772A;
+  --ochre-ink: #8A5A1E;
+
+  /* One padding scale. Seven superficially identical plates carried six
+     different paddings before this. */
+  --pad-plate: 1.15rem;
+  --pad-plate-tight: 0.9rem;
+  /* Interactive chrome gets its own hue step so --series-1 is never doing
+     button duty — it is a data colour and its contrast was chosen for marks. */
+  --action: #1F5FB0;
+  --meter-ink: #3E7CC4;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --mark-radius: 4px;      /* rounded data-end only, anchored to baseline */
+  --gap-mark: 2px;         /* surface gap between adjacent fills */
+
+  --font: "MH Body", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "MH Display", "Ubuntu Condensed", ui-sans-serif, sans-serif;
+  --font-num: "Ubuntu Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: 2.75rem;
+}
+
+/* Dark values are declared under BOTH scopes: the media query follows the OS,
+   the data-theme scope follows the in-app toggle, and the toggle must win in
+   both directions. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    /* Cool, blue-shifted graphite — a survey plate under lamplight, not the
+       near-black-plus-acid-accent that every dark dashboard defaults to. */
+    --surface-0: #15181E;
+    --surface-1: #1C212A;
+    --surface-2: #232935;
+    --surface-sunken: #10141A;
+    --border: #2C3441;
+    --border-strong: #3E4859;
+
+    --text-primary: #EEF1F6;
+    --text-secondary: #AEB8C7;
+    --text-muted: #78859A;
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+
+    --diverge-neg: #d03b3b;
+    --diverge-mid: #383835;
+    --diverge-pos: #3987e5;
+
+    --suppressed-ink: #96958c;
+    --suppressed-hatch: #3d3d39;
+
+    --grid: #222834;
+    --focus: #3987e5;
+    --ochre: #E0A458;
+    --ochre-ink: #F0C48A;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-0: #15181E;
+  --surface-1: #1C212A;
+  --surface-2: #232935;
+  --surface-sunken: #10141A;
+  --border: #2C3441;
+  --border-strong: #3E4859;
+
+  --text-primary: #EEF1F6;
+  --text-secondary: #AEB8C7;
+  --text-muted: #78859A;
+
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+
+  --diverge-neg: #d03b3b;
+  --diverge-mid: #383835;
+  --diverge-pos: #3987e5;
+
+  --suppressed-ink: #96958c;
+  --suppressed-hatch: #3d3d39;
+
+  --grid: #222834;
+  --focus: #3987e5;
+  --ochre: #E0A458;
+  --ochre-ink: #F0C48A;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------------------------------------------------------------- chrome */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.375rem;
+}
+
+.card--flush { padding: 0; overflow: hidden; }
+
+.eyebrow {
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* n-badge — every figure carries its own denominator, because per-question n
+   ranges 28..40 and a shared one would misreport every figure. */
+.nbadge {
+  display: inline-flex; align-items: baseline; gap: 0.25rem;
+  font-family: var(--font-num); font-size: var(--step--1);
+  color: var(--text-secondary); background: var(--surface-sunken);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+}
+
+.banner {
+  display: flex; gap: 0.625rem; align-items: flex-start;
+  border: 1px solid var(--border); border-left: 3px solid var(--status-warning);
+  background: var(--surface-1); border-radius: var(--radius-sm);
+  padding: 0.75rem 0.875rem; font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+.banner--info { border-left-color: var(--series-1); }
+
+/* Suppressed marks: 45° hatch + lock, occupying the mark's own slot so the
+   absence is visible where the value would have been. */
+.hatch {
+  background-image: repeating-linear-gradient(
+    45deg, var(--suppressed-hatch) 0 3px, transparent 3px 6px);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* Dashboard accents — one hue per panel, as in the reference. Teal leads,
+   amber for device trouble, violet for topics, pink reserved for safety.
+   Pink is a STATUS colour here and is never reused as a data series. */
+:root {
+  --accent-teal:   #12a594;
+  --accent-amber:  #c2761a;
+  --accent-violet: #7b5ce0;
+  --accent-pink:   #d03b3b;
+  --valence-neutral: #8b93a7;
+  /* Darker steps for the same hues used as TEXT on paper. */
+  --accent-teal-ink: #0A6F63;
+  --accent-violet-ink: #5B41B0;
+  --action: #6FA8F5;
+  --meter-ink: #6FA8F5;
+
+  /* ---- the map plate -------------------------------------------------
+     Measured, not eyeballed. Before these existed the light theme had no sea
+     at all: the drawing sat straight on the card, so open water, foreign land
+     and the panel behind them ran 1.02:1 against each other and the coastline
+     was invisible. Water/card is now 1.41:1, land/water 1.33:1 and
+     land/foreign 1.22:1 — low by text standards and deliberately so. These are
+     hundred-thousand-pixel fields behind the data, and anything with real
+     contrast at that size competes with a five-pixel dot that represents a
+     person. The dot itself carries the contrast: 10.6:1 on land, 4.5:1 on the
+     darkest choropleth tint. */
+  --map-sea: #C7D8E6;
+  --map-land: #F6F4EE;
+  --map-foreign: #DDDFDC;
+  --map-coast: #8A9EAE;
+  --map-river: #6E9BBF;
+  --map-grat: #A9B6C2;
+  --map-plate: #FBFAF7;
+  --map-dot: #2E3A46;
+  --map-dot-ring: #F6F4EE;
+  --map-dot-on: #0A6F63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    --accent-teal:   #2ee6c5;
+    --accent-amber:  #f5a524;
+    --accent-violet: #a78bfa;
+    --accent-pink:   #f56a7a;
+    --valence-neutral: #5b6478;
+    --status-good: #3FBF63;
+    --status-warning: #F0B429;
+    --status-serious: #EC835A;
+    --status-critical: #F4707C;
+    /* Ink versions: for a mark on paper a bright fill is fine, but the same
+       hue AS TEXT needs its own darker step. Teal ran 10.2:1 in dark and
+       2.98:1 in light while being used as link text in five places. */
+    --accent-teal-ink: #2ee6c5;
+    --accent-violet-ink: #a78bfa;
+    --action: #6FA8F5;
+    --meter-ink: #6FA8F5;
+
+    /* Water reads as a recess here rather than as a tone: 1.16:1 against the
+       card and 1.52:1 against land, which is the same relationship as light
+       with the sign flipped. */
+    --map-sea: #0C1219;
+    --map-land: #2D3542;
+    --map-foreign: #181D24;
+    --map-coast: #55637A;
+    --map-river: #3E5C78;
+    --map-grat: #566274;
+    --map-plate: #171C24;
+    --map-dot: #F0E4D2;
+    --map-dot-ring: #12161C;
+    --map-dot-on: #2EE6C5;
+  }
+}
+:root[data-theme='dark'] {
+  --accent-teal:   #2ee6c5;
+  --accent-amber:  #f5a524;
+  --accent-violet: #a78bfa;
+  --accent-pink:   #f56a7a;
+  --valence-neutral: #5b6478;
+  --status-good: #3FBF63;
+  --status-warning: #F0B429;
+  --status-serious: #EC835A;
+  --status-critical: #F4707C;
+  /* Ink versions: for a mark on paper a bright fill is fine, but the same
+     hue AS TEXT needs its own darker step. Teal ran 10.2:1 in dark and
+     2.98:1 in light while being used as link text in five places. */
+  --accent-teal-ink: #2ee6c5;
+  --accent-violet-ink: #a78bfa;
+  --action: #6FA8F5;
+  --meter-ink: #6FA8F5;
+
+  --map-sea: #0C1219;
+  --map-land: #2D3542;
+  --map-foreign: #181D24;
+  --map-coast: #55637A;
+  --map-river: #3E5C78;
+  --map-grat: #566274;
+  --map-plate: #171C24;
+  --map-dot: #F0E4D2;
+  --map-dot-ring: #12161C;
+  --map-dot-on: #2EE6C5;
+}

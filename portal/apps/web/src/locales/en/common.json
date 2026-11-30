@@ -1,0 +1,101 @@
+{
+  "app": {
+    "name": "MAI-Home",
+    "subtitle": "Housing association portal"
+  },
+  "nav": {
+    "overview": "Overview",
+    "homes": "Homes",
+    "health": "Health & comfort",
+    "concerns": "Concerns",
+    "geography": "Areas",
+    "devices": "Systems",
+    "about": "Method",
+    "logout": "Sign out",
+    "measures": "Measures",
+    "insights": "Needs & gaps",
+    "voice": "Voice"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "label": "Appearance"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "state": {
+    "loading": "Loading…",
+    "suppressed": "Withheld",
+    "suppressedHelp": "Too few residents to show without identifying someone.",
+    "noData": "Not asked",
+    "noDataHelp": "No one in this selection answered this question.",
+    "thin": "Few residents",
+    "cohortSuppressed": "This selection is too small to report on",
+    "cohortSuppressedHelp": "Choose a broader selection. Nothing is shown for groups this small, including totals.",
+    "error": "Something went wrong",
+    "allWithheld": "Nothing can be shown here",
+    "nWithheld": "{{count}} further option withheld: fewer than {{k}} residents",
+    "nWithheld_other": "{{count}} further options withheld: each has fewer than {{k}} residents",
+    "nMore": "Show {{count}} more option",
+    "nMore_other": "Show {{count}} more options",
+    "showFewer": "Show fewer",
+    "allZeroHelp": "Nobody in this selection raised any of these. Every option measured zero — a measurement, not a withheld figure.",
+    "deviceThin": "{{systems}} systems were raised by {{people}} people, but the largest single group is {{largest}}, under the threshold of {{k}}.",
+    "deviceThinHint": "Shown once any one system reaches {{k}} residents.",
+    "cohortEmpty": "No residents match this selection",
+    "cohortEmptyHelp": "The filters you have combined do not overlap, so there is nobody in all of them at once. Remove one and the rest stay as they are."
+  },
+  "figure": {
+    "residents": "{{count}} residents",
+    "approx": "about {{n}}",
+    "range": "true value {{low}}–{{high}}",
+    "table": "Show as table",
+    "chart": "Show as chart",
+    "of": "of",
+    "ci": "95% confidence: {{low}}–{{high}}%"
+  },
+  "timeline": {
+    "tipSub": "residents taking part by this date",
+    "a11y": "Cumulative participation from {{first}} to {{last}}, reaching {{total}} residents",
+    "a11yRounded": "Cumulative participation from {{first}} to {{last}}, reaching about {{total}} residents"
+  },
+  "demo": {
+    "title": "Demonstration data",
+    "body": "This portal is not yet approved to show real resident data. Figures are for demonstration only."
+  },
+  "privacy": {
+    "rounded": "Counts are rounded to the nearest {{base}}.",
+    "withheld": "Groups smaller than {{k}} are withheld.",
+    "whyTitle": "Why some figures are hidden"
+  },
+  "measures": {
+    "title": "What could be done",
+    "search": "Search suggestions",
+    "scenario": "Topic",
+    "situation": "Room or device",
+    "all": "All",
+    "showing": "Showing {{shown}} of {{total}}",
+    "more": "Show more",
+    "feasibility": "Feasibility",
+    "usefulness": "Usefulness",
+    "intro": "Reference suggestions from the MAI-Home advice library. These are not derived from residents, so nothing here is withheld.",
+    "englishOnly": "The suggestions themselves are in English: the library was written and validated in English. Topics, rooms and devices are shown in your reading language."
+  },
+  "partners": {
+    "housing": "Housing associations",
+    "partners": "Research and delivery partners",
+    "funder": "Funded by",
+    "developedBy": "Developed by",
+    "role": "Eng.D candidate at Eindhoven University of Technology",
+    "institution": "Developed at"
+  },
+  "landing": {
+    "eyebrow": "MAI-HOME · WORK PACKAGE 6",
+    "title": "See what residents need from their homes, without seeing who they are.",
+    "body": "Residents across Belgium and the Netherlands described their homes in their own words. This portal reports what groups of them say, never a single household."
+  }
+}

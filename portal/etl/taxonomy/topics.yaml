@@ -1,0 +1,148 @@
+# FROZEN topic taxonomy — rebuilt 2026-08-06 from the actual corpus.
+#
+# v1.0 was written from expectation and matched only 21 of 40 respondents.
+# Reading the 129 real messages showed two dominant themes it missed entirely:
+#   * appliance RUNNING COST — "hoeveel kost het per jaar om ..." asked of
+#     irons, fridges, freezers, televisions on standby, phone charging
+#   * specific BUILDING FABRIC detail — spouwmuur, pureplaat, gespoten pur,
+#     zoldervloer, kelderplafond, driedubbele beglazing
+# and a third that is small but policy-relevant: tariffs and the Dutch
+# salderingsregeling ending in 2027.
+#
+# Still a closed, hand-translated list. Nothing is generated at runtime, so no
+# respondent-authored language can reach the screen (PRIV-07, PRIV-08).
+version: "2.0.0"
+topics:
+  appliance_energy_cost:
+    label_en: "Running cost of appliances"
+    label_nl: "Verbruikskosten van apparaten"
+    sort_order: 10
+    patterns_nl: ["hoeveel kost", "kost dit", "kost het", "verbruikt", "verbruik",
+                  "per jaar", "stand-by", "standby", "kwh", "strijkijzer", "frigo",
+                  "diepvries", "koelkast", "televisie", "tv ", "wasmachine", "droger",
+                  "vaatwas", "opladen", "laden", "batterij", "gsm", "stroomverbruik",
+                  "besparen", "bespaar", "goedkoper", "rekening", "energierekening",
+                  "factuur", "droogkast", "energie besparen"]
+    patterns_en: ["how much does it cost", "how much power", "consumption", "per year",
+                  "standby", "stand-by", "kwh", "iron", "fridge", "freezer",
+                  "television", "washing machine", "dryer", "dishwasher", "charging",
+                  "save money", "save energy", "cheaper", "bill", "energy bill"]
+  heating_control:
+    label_en: "Heating settings and controls"
+    label_nl: "Verwarmingsinstellingen en bediening"
+    sort_order: 20
+    patterns_nl: ["thermostaat", "graden", "ideale temperatuur", "verwarming aan",
+                  "verwarming af", "verwarming staat", "continu op", "bijzetten",
+                  "hoger zetten", "lager zetten", "nachtverlaging"]
+    patterns_en: ["thermostat", "degrees", "ideal temperature", "leave the heating",
+                  "turn it on only", "heating on all day", "setback"]
+  heating_system:
+    label_en: "Heating system"
+    label_nl: "Verwarmingssysteem"
+    sort_order: 30
+    patterns_nl: ["ketel", "cv ", "vloerverwarming", "radiator", "warmtepomp",
+                  "stookolie", "mazout", "gasketel", "condensatieketel", "vuurtje",
+                  "kachel", "haard", "pellet"]
+    patterns_en: ["boiler", "underfloor", "radiator", "heat pump", "oil heating",
+                  "furnace", "stove", "fireplace"]
+  insulation_fabric:
+    label_en: "Insulation and building fabric"
+    label_nl: "Isolatie en bouwschil"
+    sort_order: 40
+    patterns_nl: ["isolatie", "isoleren", "geisoleerd", "geïsoleerd", "spouwmuur",
+                  "pur", "pureplaat", "beglazing", "dubbel glas", "driedubbele",
+                  "enkel glas", "zoldervloer", "kelderplafond", "dak", "muur",
+                  "kozijn", "gevel", "vloer"]
+    patterns_en: ["insulation", "insulated", "cavity wall", "glazing", "double glaz",
+                  "triple glaz", "single glaz", "loft floor", "roof", "facade"]
+  damp_mould:
+    label_en: "Damp, condensation and mould"
+    label_nl: "Vocht, condens en schimmel"
+    sort_order: 50
+    patterns_nl: ["vocht", "vochtig", "schimmel", "condens", "beslagen", "muf",
+                  "voegen", "zwarte plekken", "aanslag"]
+    patterns_en: ["damp", "moist", "mould", "mold", "condensation", "musty", "grout"]
+  cold_home:
+    label_en: "Home is cold or hard to heat"
+    label_nl: "Woning is koud of moeilijk te verwarmen"
+    sort_order: 60
+    patterns_nl: ["koud", "koelt af", "koelt", "kou", "niet warm", "warm krijgen",
+                  "tocht", "trekt", "fris", "kil"]
+    patterns_en: ["cold", "cools down", "hard to heat", "draught", "draft", "chilly"]
+  overheating:
+    label_en: "Overheating in summer"
+    label_nl: "Oververhitting in de zomer"
+    sort_order: 70
+    patterns_nl: ["te warm", "hitte", "zomer", "koelen", "airco", "zonwering",
+                  "warm genoeg", "opwarmen", "zon buiten", "zon tegenhouden",
+                  "zonnewering", "gordijnen dicht", "screens"]
+    patterns_en: ["too hot", "getting really hot", "overheat", "summer", "cooling",
+                  "air conditioning", "ac ", "blinds"]
+  ventilation_air:
+    label_en: "Ventilation and air quality"
+    label_nl: "Ventilatie en luchtkwaliteit"
+    sort_order: 80
+    patterns_nl: ["ventilatie", "ventileren", "lucht", "luchten", "raam open",
+                  "ramen openzetten", "benauwd", "afzuig", "dampkap"]
+    patterns_en: ["ventilation", "air quality", "stuffy", "extractor", "airing",
+                  "open a window", "open windows"]
+  hot_water:
+    label_en: "Hot water"
+    label_nl: "Warm water"
+    sort_order: 90
+    patterns_nl: ["warm water", "douche", "boiler", "geiser", "badkamer"]
+    patterns_en: ["hot water", "shower", "water heater"]
+  solar_tariffs:
+    label_en: "Solar, tariffs and metering"
+    label_nl: "Zonnepanelen, tarieven en meting"
+    sort_order: 100
+    patterns_nl: ["zonnepanelen", "salderingsregeling", "saladeringsregeling",
+                  "terugleveren", "tarief", "nacht en dag", "dagtarief", "nachttarief",
+                  "digitale meter", "capaciteitstarief", "dynamisch contract",
+                  "injectie", "netbeheerder"]
+    patterns_en: ["solar panel", "net metering", "feed-in", "tariff", "day and night rate",
+                  "smart meter", "dynamic contract"]
+  water_use:
+    label_en: "Water use"
+    label_nl: "Waterverbruik"
+    sort_order: 105
+    patterns_nl: ["water besparen", "waterbesparing", "waterverbruik", "kraan",
+                  "regenwater", "doorspoelen", "waterfactuur", "minder water"]
+    patterns_en: ["save water", "water use", "water saving", "tap", "rainwater"]
+  subsidy_support:
+    label_en: "Grants, subsidies and support"
+    label_nl: "Subsidies en ondersteuning"
+    sort_order: 110
+    patterns_nl: ["subsidie", "premie", "toeslag", "vergoeding", "steun", "lening",
+                  "renovatiepremie", "mijn verbouwlening"]
+    patterns_en: ["subsidy", "grant", "allowance", "support scheme", "loan"]
+  who_to_call:
+    label_en: "Who to contact for help"
+    label_nl: "Wie te contacteren voor hulp"
+    sort_order: 120
+    patterns_nl: ["wie moet ik", "wie bel ik", "waar kan ik terecht", "installateur",
+                  "vakman", "hersteller", "technieker"]
+    patterns_en: ["who do i call", "who do i contact", "who should i contact",
+                  "installer", "engineer", "technician"]
+  landlord_permission:
+    label_en: "Landlord permission and agency"
+    label_nl: "Toestemming verhuurder en zeggenschap"
+    sort_order: 130
+    patterns_nl: ["verhuurder", "huisbaas", "toestemming", "mag ik", "huur",
+                  "corporatie", "syndicus", "vve"]
+    patterns_en: ["landlord", "permission", "allowed to", "tenancy", "housing association"]
+  health_wellbeing:
+    label_en: "Health and wellbeing at home"
+    label_nl: "Gezondheid en welzijn thuis"
+    sort_order: 140
+    patterns_nl: ["gezondheid", "astma", "allergie", "hoesten", "ziek", "slapen",
+                  "benauwdheid", "hoofdpijn"]
+    patterns_en: ["health", "asthma", "allergy", "cough", "unwell", "sleep"]
+  dwelling_context:
+    label_en: "About my home"
+    label_nl: "Over mijn woning"
+    sort_order: 150
+    patterns_nl: ["mijn huis is van", "bouwjaar", "rijhuis", "appartement",
+                  "vrijstaand", "woning uit", "gebouwd in"]
+    patterns_en: ["my house was built", "terraced", "apartment", "detached",
+                  "built in"]

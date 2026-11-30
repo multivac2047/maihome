@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b75"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="18" fill="#ffffff"/>
+  <text x="600" y="54" text-anchor="middle" font-size="30" font-weight="700" fill="#14232f">From conversations to what an association may see</text>
+  <text x="600" y="84" text-anchor="middle" font-size="16" fill="#5b6b75">Every figure crosses one reviewable pipeline and one disclosure gate. Nothing about a single resident gets through.</text>
+
+  <!-- source -->
+  <rect x="40" y="120" width="230" height="400" rx="14" fill="#e3f1e8" stroke="#2f7a4f" stroke-width="2"/>
+  <text x="155" y="152" text-anchor="middle" font-size="17" font-weight="700" fill="#2f7a4f">Resident data</text>
+  <text x="155" y="174" text-anchor="middle" font-size="13" fill="#3d5a48">university server, pseudonymised</text>
+  <g font-size="14" fill="#14232f">
+    <text x="62" y="216">questionnaire answers</text>
+    <text x="62" y="244">chat messages</text>
+    <text x="62" y="272">safety events</text>
+    <text x="62" y="300">consent status</text>
+  </g>
+  <text x="62" y="350" font-size="12" font-weight="700" letter-spacing="1" fill="#2f7a4f">NEVER LEAVES THIS BOX</text>
+  <g font-size="13" fill="#3a4a53">
+    <text x="62" y="374">names, Telegram IDs</text>
+    <text x="62" y="396">message text</text>
+    <text x="62" y="418">voice notes, photos</text>
+    <text x="62" y="440">individual answers</text>
+  </g>
+  <path d="M274,320 L300,320" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- ETL -->
+  <rect x="306" y="120" width="330" height="400" rx="14" fill="#e1f0f0" stroke="#0f6e74" stroke-width="2"/>
+  <text x="471" y="152" text-anchor="middle" font-size="17" font-weight="700" fill="#0f6e74">Build pipeline (ETL)</text>
+  <text x="471" y="174" text-anchor="middle" font-size="13" fill="#24585c">the only part with both connections</text>
+  <g font-size="13" fill="#14232f">
+    <text x="326" y="212"><tspan font-weight="700" fill="#0f6e74">S1</tspan>  consenting residents only</text>
+    <text x="326" y="248"><tspan font-weight="700" fill="#0f6e74">S2</tspan>  answers from button positions</text>
+    <text x="326" y="284"><tspan font-weight="700" fill="#0f6e74">S3</tspan>  country, then 4-digit postcode area</text>
+    <text x="326" y="320"><tspan font-weight="700" fill="#0f6e74">S4</tspan>  free text to a fixed topic list,</text>
+    <text x="352" y="338">no text kept</text>
+    <text x="326" y="374"><tspan font-weight="700" fill="#0f6e74">S5</tspan>  device problems, answers and mentions</text>
+    <text x="326" y="410"><tspan font-weight="700" fill="#0f6e74">S6</tspan>  advice library through a whitelist</text>
+    <text x="326" y="446"><tspan font-weight="700" fill="#0f6e74">S7</tspan>  every reachable group enumerated</text>
+    <text x="326" y="482"><tspan font-weight="700" fill="#0f6e74">S8</tspan>  new build staged, not yet published</text>
+  </g>
+  <path d="M640,320 L666,320" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- gate -->
+  <rect x="672" y="120" width="290" height="400" rx="14" fill="#1e3a5f"/>
+  <text x="817" y="152" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Disclosure gate</text>
+  <text x="817" y="174" text-anchor="middle" font-size="13" fill="#c9d6e3">association profile</text>
+  <g font-size="13" fill="#ffffff">
+    <text x="692" y="214">groups under <tspan font-weight="700">5</tspan> are withheld</text>
+    <text x="692" y="250">health questions need <tspan font-weight="700">10</tspan></text>
+    <text x="692" y="286">counts rounded to <tspan font-weight="700">5</tspan></text>
+    <text x="692" y="322">percentages only from <tspan font-weight="700">10</tspan></text>
+    <text x="692" y="358">at most <tspan font-weight="700">2</tspan> filters combined</text>
+    <text x="692" y="394">figures move only after <tspan font-weight="700">3</tspan> new</text>
+    <text x="692" y="412">residents join</text>
+    <text x="692" y="448">a true zero and "too few" look</text>
+    <text x="692" y="466">the same in small groups</text>
+  </g>
+  <path d="M966,320 L992,320" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- portal -->
+  <rect x="998" y="120" width="162" height="190" rx="14" fill="#e3edf6" stroke="#2c5f8a" stroke-width="2"/>
+  <text x="1079" y="152" text-anchor="middle" font-size="17" font-weight="700" fill="#2c5f8a">Portal API</text>
+  <g font-size="13" fill="#14232f" text-anchor="middle">
+    <text x="1079" y="186">reads aggregates</text>
+    <text x="1079" y="206">only</text>
+    <text x="1079" y="238">has no credential</text>
+    <text x="1079" y="258">for the resident</text>
+    <text x="1079" y="278">database</text>
+  </g>
+  <path d="M1079,312 L1079,338" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="998" y="344" width="162" height="176" rx="14" fill="#e3edf6" stroke="#2c5f8a" stroke-width="2"/>
+  <text x="1079" y="376" text-anchor="middle" font-size="17" font-weight="700" fill="#2c5f8a">Dashboard</text>
+  <g font-size="13" fill="#14232f" text-anchor="middle">
+    <text x="1079" y="410">association staff</text>
+    <text x="1079" y="430">sign in with an</text>
+    <text x="1079" y="450">allowlisted work</text>
+    <text x="1079" y="470">e-mail domain</text>
+  </g>
+
+  <!-- footer -->
+  <rect x="40" y="548" width="1120" height="84" rx="14" fill="#f4f7f7"/>
+  <text x="64" y="580" font-size="15" font-weight="700" fill="#14232f">Built to be checked, not trusted.</text>
+  <text x="64" y="606" font-size="15" fill="#3a4a53">The thresholds live in one file, and the API refuses to start if any of them was quietly loosened. The Method page of the portal prints the rules in force.</text>
+</svg>

@@ -1,0 +1,176 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: maihome-postgres
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: >
+      postgres
+      -c ssl=on
+      -c ssl_cert_file=/ssl/server.crt
+      -c ssl_key_file=/ssl/server.key
+    volumes:
+      - /data/maihomestorage/maihome/volumes/postgres:/var/lib/postgresql/data
+      - /data/maihomestorage/maihome/volumes/postgres-ssl:/ssl:ro
+    ports:
+      # Was "0.0.0.0:433:5432" — a typo for 5432 that left the DB world-listening
+      # on port 433. Bound to loopback: n8n and postgrest reach Postgres over the
+      # docker network at postgres:5432, so nothing depends on the published port.
+      # To expose for a remote client (e.g. n8n Cloud), do all of the following —
+      # not just this line: set a strong POSTGRES_PASSWORD, restrict the ufw rule
+      # to the client's source IP, and open 5432 in the SURFResearchCloud
+      # security group (it is not forwarded today).
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  n8n:
+    image: n8nio/n8n:2.6.3
+    container_name: maihome-n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      TZ: ${TZ}
+      NODE_ENV: production
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL}
+      N8N_HOST: ${N8N_HOSTNAME}
+      N8N_PROTOCOL: https
+      N8N_API_ENABLED: "true"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      # $env access inside nodes is DENIED BY DEFAULT in n8n 2.6.3 (verified: a Set
+      # node reading $env failed with "access to env vars denied"). Enabled here so
+      # node parameters can read TELEGRAM_BOT_TOKEN instead of hardcoding it in the
+      # workflow, where it sat in PLAINTEXT in the workflow_entity table.
+      # Trade-off accepted 2026-08-12: any Code node can now read every var in this
+      # block, including N8N_ENCRYPTION_KEY. Judged acceptable because anyone able to
+      # edit a workflow can already exfiltrate credentials through it, so n8n edit
+      # access — not this flag — is the real trust boundary.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # NOTE: secrets a node needs may live either here or in an n8n credential (see
+      # the "ENTSO-E API token" Query Auth credential on the Fetch Energy Price node).
+
+      # ---- Execution-data retention: DECLARED, not inherited -----------------
+      # Until 2026-08-08 none of these were set, so n8n 2.6.3's compiled
+      # defaults applied. Those defaults happened to match the controller's
+      # 14-day instruction, but an image upgrade could have changed them
+      # silently. They are now pinned here so the retention guarantee is a
+      # decision of this deployment. Do not remove without a DPIA change.
+      #
+      # Retention applies to BOTH the execution rows in the `maihome` Postgres
+      # DB and the media files in the encrypted binary store below: the hard
+      # deletion step calls BinaryDataService.deleteMany() before deleting the
+      # execution rows (n8n dist/services/pruning/executions-pruning.service.js).
+      EXECUTIONS_MODE: regular                       # binary-data mode default is derived from this
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"                 # hours = 14 days
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "10000"       # not binding at this volume
+      EXECUTIONS_DATA_HARD_DELETE_BUFFER: "1"        # hours between soft- and hard-delete
+      EXECUTIONS_DATA_PRUNE_SOFT_DELETE_INTERVAL: "60"   # minutes between soft-delete sweeps
+      EXECUTIONS_DATA_PRUNE_HARD_DELETE_INTERVAL: "15"   # minutes between hard-delete sweeps
+      #
+      # Worst-case media lifetime is 336h + about 6h, NOT 336h exactly. Measured
+      # 2026-08-08, not estimated. Two effects stack on top of the 336h:
+      #   * sweep periods: up to 60min to the soft sweep, then a 1h hard-delete
+      #     buffer, then up to 15min to the hard sweep;
+      #   * a timezone skew in n8n's query layer. typeorm's
+      #     mixedDateToUtcDatetimeString() emits a NAIVE UTC wall-clock string,
+      #     and the Postgres session TZ here is Europe/Amsterdam, so Postgres
+      #     reads that string as local time. Every prune threshold lands one
+      #     UTC-offset further in the past (2h in CEST, 1h in CET). It applies
+      #     to both the age test and the hard-delete buffer.
+      # The skew always makes retention LONGER, never shorter, so it cannot
+      # cause early deletion — but do not claim "exactly 14 days" anywhere.
+      # Setting TZ=UTC on this service would remove the skew; it is deliberately
+      # NOT done, because TZ also drives the bot's user-facing date handling.
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "true"
+
+      # Pinned deliberately. `default` mode would inline the resident's
+      # photograph as base64 into execution_data in the `maihome` Postgres DB,
+      # which scripts/backup_db.sh dumps twice daily and which the bi-weekly
+      # n8n workflow emails off the VM. `filesystem` keeps the media as
+      # discrete files inside the LUKS volume mounted below.
+      N8N_DEFAULT_BINARY_DATA_MODE: filesystem
+    volumes:
+      - /data/maihomestorage/maihome/volumes/n8n:/home/node/.n8n
+      # Encryption at rest for resident media (photographs + voice recordings).
+      # Host path is an ext4 filesystem inside a LUKS2 container whose key file
+      # lives on the ROOT disk (/etc/maihome/n8n-binary.key), not on this data
+      # disk. Unlocked at boot by maihome-n8n-binary.service, which is ordered
+      # Before=docker.service. See scripts/setup_binarydata_encryption.sh.
+      # If the LUKS volume is ever not mounted, the bare host directory is
+      # root:root mode 0000, so n8n (uid 1000) cannot write plaintext there —
+      # media handling fails loudly instead of silently leaking.
+      - /data/maihomestorage/maihome/volumes/n8n-binary:/home/node/.n8n/binaryData
+      # Read-only mount so the bi-weekly backup-email n8n workflow can attach the latest dump.
+      - /data/maihomestorage/maihome/backups/db:/backups/db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --no-check-certificate http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  postgrest:
+    image: postgrest/postgrest:v14.10
+    container_name: maihome-postgrest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PGRST_DB_URI: postgres://api_user:${API_USER_PASS}@postgres:5432/maihome_data
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: api_user
+    # Note: postgrest base image is distroless — no shell / wget / curl available.
+    # Relying on `restart: unless-stopped` to recover from crashes.
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: maihome-adminer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    # Note: adminer image is minimal — no wget / curl. Skipping healthcheck.
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M

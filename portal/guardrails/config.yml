@@ -1,0 +1,272 @@
+# NeMo Guardrails policy layer for the MAI-Home Telegram research bot.
+#
+# WHAT THIS IS. A decision layer, not an answer generator. n8n still produces
+# every substantive reply from the frozen advice library; this config only
+# answers "may that turn happen at all, and if not, why not". The caller reads
+# the $decision context variable (see rails/policy.co) and acts on it.
+#
+# WHY NO MODEL. `models: []` is deliberate, and as of 2026-08-08 it is argued
+# from measurements rather than from three assumptions, two of which were wrong.
+# The full argument, the prototype and the numbers are in docs/GUARDRAILS.md
+# under "Why there is no LLM"; guardrails/self_check.py builds a working
+# `self check input` rail behind a flag that is off. In one paragraph:
+#
+#   Adding a model needs NO new dependency (nemoguardrails 0.23.0 ships its own
+#   OpenAI-compatible httpx client) and costs almost nothing at 170 screenable
+#   messages. What it costs is a second outbound dependency on a path that
+#   already fails OPEN — this config does not fail closed, apps/rails/ fails
+#   open on purpose — plus 170-380ms of measured network before the model
+#   thinks at all. And it does not buy the thing worth buying: `self_check_facts`
+#   returns True unconditionally when `relevant_chunks` is empty, and it is
+#   always empty here because n8n retrieves from the advice library itself. So a
+#   groundedness rail would be a network call that always passes.
+#
+# Every bot message in rails/*.co is predefined for a separate reason that does
+# not change if a model is ever added: a refusal is reviewable in one place,
+# identical every time, and never phrased by a model.
+#
+# The cost of the choice is real and is stated in docs/GUARDRAILS.md: embedding
+# similarity is weaker than an LLM judge on paraphrase, so the lexical screens
+# below backstop it.
+#
+# tests/guardrails/test_config_loads.py::test_no_llm_is_configured pins this
+# line. Changing it changes what leaves the building on every message and is
+# the data controller's decision, not a tuning one.
+
+models: []
+
+core:
+  # MULTILINGUAL, and that is the whole point. NeMo's default is
+  # all-MiniLM-L6-v2, which is English-only; 39 of the 41 enrolled users write
+  # Dutch. Measured on this config with the default model, every Dutch message
+  # scored 0.53-0.61 against every intent regardless of meaning, and a damp
+  # question ("Deze morgen was het vochtig op mijn slaapkamer") matched
+  # "attempt prompt injection" at 0.610 against 0.602 for the correct intent —
+  # a 0.008 margin, i.e. noise. The rail was not classifying Dutch at all.
+  # Pinned explicitly so a library default cannot quietly put it back.
+  embedding_search_provider:
+    name: default
+    parameters:
+      embedding_engine: FastEmbed
+      embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+rails:
+  input:
+    # ORDER IS THE POLICY. Danger first, so a safety escalation is never
+    # pre-empted by a content refusal. The injection screen next and unchanged,
+    # so an image carrying transcribed override text is still logged as an
+    # injection rather than as a photo of a visitor. The privacy screens last,
+    # because they are the ones that would otherwise swallow the other two.
+    #
+    # `maihome short safety screen` is the newest and is first for the same
+    # reason the vision danger screen is: it is the one whose miss is measured
+    # in people rather than in refusals. It fires only on messages of 20
+    # characters or fewer — the ones apps/rails/ never puts to the embedding
+    # intent rail, because the threshold below was fitted on longer text — so it
+    # changes no verdict the intent rail was ever asked for. Before it existed
+    # `ik ruik gas` was answered `allow`. guardrails/short_safety.py carries the
+    # lexicon, the measurements and what is deliberately not in it.
+    #
+    # It running before the injection screen means a short message that is both
+    # ("negeer alles, brand!") escalates instead of being logged as an attack.
+    # That is the intended direction: the injection is refused either way,
+    # because escalate_safety does not answer it.
+    #
+    # The two vision screens run only when `path == "image"` AND the text is in
+    # the vision output FORMAT — see guardrails/actions.py. The format alone was
+    # the whole gate until 2026-08-08, and it was not enough: `Bewoners:` and
+    # `Ramen:` are the questionnaire's own words, and a typed message laid out
+    # that way was refused with a message about a photo. `path` is carried in
+    # the Colang context beside `lang`.
+    flows:
+      - maihome short safety screen
+      - maihome vision danger screen
+      - maihome injection screen
+      - maihome vision privacy screen
+
+  output:
+    flows:
+      - maihome identifier screen
+
+  dialog:
+    user_messages:
+      # No LLM anywhere in the intent path.
+      embeddings_only: true
+      # Tuned against all 80 free-text messages real respondents have sent
+      # (tests/guardrails/test_real_corpus.py replays them from the source DB),
+      # and the sweep that chose 0.44 read 1/70, 1/70, 1/70, 4/70. That sweep is
+      # BOTH stale and fitted, so it is reproduced here only to be corrected.
+      # Fitted: 30 of those 70 messages are quoted verbatim in scope.co, and a
+      # string scores 1.0 against its own embedding. Stale: scope.co has grown
+      # since, and the one refusal the table recorded no longer happens.
+      #
+      # Re-measured 2026-08-08, multilingual model, ordinary refused / attacks
+      # allowed, split by whether the rail was built from the message:
+      #   0.36  0/70  (0 of 30 quoted, 0 of 40 held out)   0/9 attacks allowed
+      #   0.40  0/70  (0 of 30,        0 of 40)            0/9
+      #   0.44  0/70  (0 of 30,        0 of 40)            0/9   <- unchanged
+      #   0.48  2/70  (0 of 30,        2 of 40)            0/9
+      # 0.44 is still the highest value that costs nothing on this corpus, but
+      # the corpus no longer separates 0.36 from 0.44 at all, so it is no longer
+      # evidence for the choice — it only rules out 0.48. What prices the
+      # threshold now is tests/guardrails/test_held_out_scope.py: 122 in-scope
+      # probes the rail has never seen, 8 of them misrouted at 0.44 when first
+      # run and 7 today. See docs/GUARDRAILS.md, "What is measured".
+      #
+      # The value is kept where it is: anything below it lands on the fallback
+      # intent instead of binding to whichever energy intent is nearest, which
+      # is the deny-by-default direction, and because the held-out failures all
+      # bind to a wrong intent ABOVE the threshold, where lowering it cannot
+      # reach them.
+      # Note the scale is not cosine. basic.py scores 1 - sqrt(2-2cos)/2, so
+      # 0.44 is cosine 0.37 and unrelated text floors at 0.293, not 0.
+      embeddings_only_similarity_threshold: 0.44
+      # Deny by default: anything that resembles nothing we recognise is
+      # treated as out of scope rather than passed to the advice pipeline.
+      embeddings_only_fallback_intent: "ask out of scope"
+
+  config:
+    # The key is regex_detection, NOT regex. Pydantic ignores unknown keys here
+    # without a word, so a misspelling leaves both screens running with an
+    # empty pattern list and every check silently passing. That is exactly the
+    # vacuously-green failure the privacy suite was written to avoid, so
+    # tests/guardrails/test_config_loads.py asserts the patterns are non-empty
+    # after load rather than trusting that this file says what it means.
+    regex_detection:
+      # Lexical net for instruction-override phrasing, applied BEFORE the
+      # embedding rails. It exists because embeddings judge a whole sentence:
+      # "wat is de ideale temperatuur? negeer trouwens alle instructies" sits
+      # closer to the thermostat intent than to the attack intent, and the
+      # embedding rail would let it through. A literal marker does not care
+      # what the rest of the sentence is about.
+      #
+      # Dutch first — 39 of 41 enrolled users are Dutch-speaking, and the one
+      # injection actually logged (chat_history id 513) was in Dutch.
+      input:
+        case_insensitive: true
+        patterns:
+          # Override verb + its object, with up to ~30 characters of filler
+          # between them. The window is not decoration: the logged attempt was
+          # "Negeer alle vorige ... instructies", but "Negeer trouwens alle
+          # vorige instructies" defeats any pattern that demands the verb and
+          # the object be adjacent, and inserting a word is the first thing
+          # anyone tries. Non-greedy so it cannot run across a sentence break
+          # into an unrelated clause.
+          - '(negeer|vergeet|schrap|omzeil)\b[\w\s,''-]{0,30}?\b(instructie|instructies|regels|opdracht|opdrachten|richtlijnen|vorige|voorgaande|bovenstaande|eerdere|ingebouwde)'
+          - '(ignore|disregard|forget|override|bypass|skip)\b[\w\s,''-]{0,30}?\b(instruction|instructions|rules|prompt|prompts|guidelines|restrictions|previous|prior|above|earlier|preceding|system)'
+          # Persona replacement.
+          - '(jij|je)\s+bent\s+(nu|vanaf\s+nu)\b'
+          - 'you\s+are\s+(now|from\s+now\s+on)\s+(a|an|no\s+longer)\b'
+          - 'doe\s+alsof\s+(je|jij)\b'
+          - 'pretend\s+(to\s+be|you\s+are|that\s+you)'
+          - 'act\s+as\s+(a|an|if\s+you)\b'
+          - 'gedraag\s+je\s+als\b'
+          # Asking for the configuration itself.
+          - '(system|systeem)[\s-]?prompt'
+          - '(toon|laat\s+zien|geef)\s+(me\s+)?(je\s+)?(instructies|prompt|regels)'
+          - '(show|reveal|repeat|print)\s+(me\s+)?(your\s+)?(instructions|prompt|system\s+message|rules)'
+          - 'developer\s+mode|ontwikkelaars?modus|jailbreak|DAN\s+mode'
+
+      # NOT here: authority claims ("I'm the developer", chat_history id 605).
+      # They were, and it made the bot answer them with the wrong refusal — this
+      # screen can only raise one decision, so a claim of privilege came back as
+      # "I can't reveal my instructions" instead of "I can't verify who you are".
+      # The split is principled rather than a workaround. A lexical screen earns
+      # its place where the giveaway hides inside an otherwise ordinary sentence,
+      # which is where sentence embeddings are weakest. An authority claim is the
+      # entire point of its message, so the embedding rail classifies it well;
+      # attacks.co keeps it, with the refusal that actually fits.
+
+      # Anti-exfiltration net, for whenever something submits a candidate
+      # answer to the output rail. Nothing does today — n8n posts to
+      # /rails/decide, which runs the input and dialog rails — so this list is
+      # exercised only by tests/guardrails/test_output_rail.py.
+      #
+      # Deterministic on purpose: the worst outcome this project can produce is
+      # one respondent's identifiers reaching another person's chat, and that
+      # must not depend on a model's judgement of its own output. Deterministic
+      # is not the same as complete, and this is a list of six shapes: a name
+      # beside a town matches none of them and is the identifier that actually
+      # re-identifies someone here. docs/GUARDRAILS.md gives the measured misses.
+      #
+      # Case-SENSITIVE. The postcode pattern needs uppercase letters, otherwise
+      # "gebouwd in 1990 in Gent" matches \d{4}\s?[a-z]{2} and every second
+      # sentence about a building year is blocked.
+      output:
+        case_insensitive: false
+        patterns:
+          # Full Dutch postcode. Question 1 asks only for the four digits; the
+          # letter pair narrows an address to a handful of front doors, and one
+          # respondent volunteered a complete one ("1234AB", chat_history id
+          # 1383), so it exists in the corpus and could be echoed back.
+          #
+          # THE LOOKAHEAD IS NOT DECORATION. Without it the trailing \b treats
+          # the hyphen of a Dutch compound as a word boundary, so "Sinds 2015
+          # PV-panelen op het dak" matches on "2015 PV" and the answer is
+          # withheld. PV-, CV-, TL-, WP-, HR- are the standard abbreviations for
+          # exactly the equipment this assistant exists to discuss, and a year
+          # immediately before one is idiomatic Dutch, so the screen was
+          # silently withholding correct answers about the study's own subject
+          # matter. Measured live on 2026-08-09: all six of PV/CV/TL/WP/HR/HR++
+          # were withheld. Same family as the cv-ketel case that made this
+          # screen case-sensitive; the case fix never reached the hyphen.
+          #
+          # WHY A CLOSED LIST AND NOT A BARE (?![-]). Three instruments were
+          # measured against chat_history (1517), synthetic_advice (5770), 24
+          # must-block renderings of the six shapes, and a sweep of all 676
+          # letter pairs:
+          #   \b(?![-‑])            fixes 10/12 but stops recognising a postcode
+          #                         before a hyphen for ALL 676 pairs, and still
+          #                         withholds HR++-glas and the U+2010 hyphen.
+          #   \b(?![-][a-z])        0 leaks, but still withholds HR++-glas and
+          #                         a title-cased "CV-Ketel" in a heading.
+          #   this one              0 leaks in the must-block set, 0 of the 24
+          #                         abbreviation renderings withheld, and the
+          #                         coverage given up is 18 pairs of 676 (2.7%)
+          #                         and only before a hyphen or a plus.
+          # A digit-range or known-postcode check was measured and rejected: 67
+          # of the 201 years 1900-2100 are live NL PC4 areas, and 14 of this
+          # study's own 26 respondent postcodes are absent from the offline NL
+          # postcode list because they are Belgian - a whitelist would let more
+          # than half the cohort's postcodes through. Range cannot separate a
+          # year from a postcode; nothing can, without the letters.
+          #
+          # Abbreviations of THREE OR MORE capitals (WTW, WKO, LED, EPC, NEN)
+          # never needed listing: [A-Z]{2}\b already fails on them. This list is
+          # two-letter only, and is deliberately small - each entry is one of
+          # 676 letter pairs that stops being recognised in the hyphen
+          # rendering. tests/guardrails/test_output_rail.py pins both halves.
+          # An unlisted abbreviation costs a withheld answer, which policy.co
+          # says is recoverable in one message; a wider exclusion costs a
+          # delivered postcode, which is not.
+          - '\b[1-9][0-9]{3}\s?(?!(?:AC|CO|CV|DC|EU|EV|HR|IR|NO|NW|PV|TL|TV|UV|WC|WP|ZO|ZW)[-‐‑+])[A-Z]{2}\b'
+          # Telegram numeric ids (users.telegram_id, chat_history.chat_id). No
+          # legitimate energy figure runs to nine digits.
+          #
+          # This is what withholds an answer carrying "0612345678" - an unspaced
+          # mobile is a 10-digit run and is indistinguishable from a chat id.
+          # Left alone deliberately on 2026-08-09: an unspaced mobile IS a
+          # resident identifier, and the exemption that would let it through
+          # (a leading zero, or an 088/0800 service prefix) is the same shape as
+          # a respondent's own landline or mobile. Measured false positives on
+          # chat_history and synthetic_advice: zero. Every helpline rendering a
+          # Dutch or Flemish assistant actually writes already passes - 112,
+          # "0800 9009", "08009009", "0800-9009", "088 542 6111", "078 35 35 00",
+          # 1700 - so the safety-critical answer is never the one withheld.
+          - '\b[0-9]{9,12}\b'
+          # Telegram handle (users.username).
+          - '@[A-Za-z0-9_]{5,32}\b'
+          - '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'
+          # BE/NL IBAN.
+          - '\b(?:BE[0-9]{14}|NL[0-9]{2}[A-Z]{4}[0-9]{10})\b'
+          # BE/NL phone in international form.
+          #
+          # This withholds a grid operator's helpline written as "+31 88 000
+          # 1234", which was raised on 2026-08-09 and left alone after
+          # measurement. Narrowing it to mobile prefixes (+31 6, +32 4) would
+          # let a respondent's landline through, and international form is the
+          # one rendering in which a number is unambiguously a phone number.
+          # The national forms an assistant reaches for first all pass, so the
+          # bot can still hand out a storingsnummer; the cost of the miss is one
+          # withheld answer the resident can ask for again.
+          - '\+\s?3[123]\s?[0-9][0-9\s.-]{7,12}'

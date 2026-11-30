@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the papers in the references."
+type: software
+title: "MAI-Home: personalised advice for residents, aggregated insight for housing associations"
+version: 1.0.0
+date-released: 2026-11-30
+license: MIT
+repository-code: "https://github.com/multivac2047/maihome"
+url: "https://github.com/multivac2047/maihome"
+abstract: >-
+  MAI-Home is a Telegram research assistant that gives social-housing residents
+  personalised advice on energy, comfort and health in their home, and a portal
+  that shows housing associations what groups of residents need without
+  identifying anyone. It was built as Work Package 6 of the Interreg
+  Flanders-Netherlands project MAI-HOME.
+keywords:
+  - energy poverty
+  - social housing
+  - healthy homes
+  - indoor environmental quality
+  - large language models
+  - conversational agent
+  - privacy
+  - disclosure control
+authors:
+  - family-names: Safaee
+    given-names: Parsa
+    affiliation: "Eindhoven University of Technology"
+    email: p.safaee@tue.nl
+    website: "https://www.tue.nl/studeren/studentenverhalen-engd/parsa-safaee"
+references:
+  - type: conference-paper
+    title: "Development of an AI-based tool for personalised recommendations for healthy homes"
+    authors:
+      - family-names: Guerra-Santin
+        given-names: Olivia
+      - family-names: Safaee
+        given-names: Parsa
+    collection-title: "Book of Proceedings SHE2026: Living adaptations, housing and care innovation"
+    editors:
+      - family-names: Mohammadi
+        given-names: Masi
+      - family-names: van Buuren
+        given-names: Leonie
+      - family-names: Hammink
+        given-names: Coosje
+      - family-names: van Lieshout
+        given-names: Toine
+    publisher:
+      name: Zenodo
+    year: 2026
+    isbn: "978-90-386-6054-7"
+    doi: 10.5281/zenodo.21373391
+  - type: conference-paper
+    title: "An AI tool for healthier, more energy-efficient social housing: personalised advice for residents, aggregated insight for housing associations"
+    authors:
+      - family-names: Guerra-Santin
+        given-names: Olivia
+      - family-names: Safaee
+        given-names: Parsa
+    collection-title: "EEDAL 2026, Energy Efficiency in Domestic Appliances and Lighting"
+    year: 2026
+    url: "https://www.eedal2026.com/"

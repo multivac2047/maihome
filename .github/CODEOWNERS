@@ -1,0 +1,14 @@
+# CODEOWNERS — auto-assign reviewers on PRs
+# Syntax: <path> <owner>
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything
+*                              @parsasafaee
+
+# Research + content ownership
+/docs/                         @parsasafaee
+/MAI-Home_Dataset.json         @parsasafaee
+
+# Infra + CI
+/compose/                      @parsasafaee
+/.github/                      @parsasafaee

@@ -1,0 +1,8 @@
+# Same schedule as the live host (crontab -l of psafaee, maihome-erasure-drain.timer).
+# supercronic format (no user column); times follow TZ=Europe/Amsterdam.
+# Job output goes to the container log (docker compose logs jobs) and, where the
+# live host kept a log file, to the same file under logs/.
+*/5  * * * * /app/scripts/drain_erasure_queue.sh
+*/15 * * * * /usr/bin/python3 /app/scripts/attack_alert.py >> /data/maihomestorage/maihome/logs/attack_alert.cron.log 2>&1
+0    2,14 * * * /app/scripts/backup_db.sh >> /data/maihomestorage/maihome/logs/backup/cron.log 2>&1
+0    3 * * 0 /usr/bin/python3 /app/scripts/email_backup.py >> /data/maihomestorage/maihome/logs/email_backup.cron.log 2>&1

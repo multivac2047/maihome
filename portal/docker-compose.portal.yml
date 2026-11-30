@@ -1,0 +1,51 @@
+### MAI-Home Housing Association Portal — isolated database.
+#
+# Spec decision C8: the portal database is a SEPARATE container with a SEPARATE
+# credential set. "The API cannot reach chat_history" is then a physical fact
+# rather than a grants fact — there is no credential on the API host that
+# reaches maihome_data at all. Only the ETL holds both DSNs, and in real mode
+# it reads a restored backup rather than the live database.
+#
+# This stack is deliberately NOT part of compose/docker-compose.yml. It must be
+# impossible to disturb the live Telegram bot by starting or stopping it.
+
+name: maihome-portal
+
+services:
+  portal-db:
+    image: postgres:16
+    container_name: maihome-portal-db
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      POSTGRES_DB: ${PORTAL_DB_NAME:-maihome_portal}
+      POSTGRES_USER: ${PORTAL_DB_SUPERUSER:-portal_owner}
+      POSTGRES_PASSWORD: ${PORTAL_DB_SUPERPASS:?PORTAL_DB_SUPERPASS must be set in .env.portal}
+      # Scrypt beats the postgres default of md5 for the on-disk verifier.
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    # Loopback only. Never 0.0.0.0 — the parent project already shipped that bug
+    # once (compose had "0.0.0.0:433:5432", fixed 2026-08-06).
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - portal_pgdata:/var/lib/postgresql/data
+      # Mounted read-only for `make db-apply`, NOT as docker-entrypoint-initdb.d.
+      # The entrypoint runs psql without -v, so it cannot supply the role
+      # passwords these scripts take as variables; and initdb.d runs only on
+      # first init, which would make schema changes un-re-appliable.
+      - ./db:/db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PORTAL_DB_SUPERUSER:-portal_owner} -d ${PORTAL_DB_NAME:-maihome_portal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+volumes:
+  portal_pgdata:
+    name: maihome_portal_pgdata

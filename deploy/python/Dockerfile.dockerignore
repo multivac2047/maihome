@@ -1,0 +1,13 @@
+# Build context is the repo root; send only what the Python image copies.
+*
+!deploy/python/requirements.lock
+!deploy/jobs/
+!scripts/
+!portal/
+portal/.venv/
+portal/var/
+portal/apps/web/
+portal/**/__pycache__/
+portal/.pytest_cache/
+portal/.env.portal*
+scripts/__pycache__/

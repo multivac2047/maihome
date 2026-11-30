@@ -1,0 +1,37 @@
+# Valence lexicon — LOW CONFIDENCE BY CONSTRUCTION, and labelled as such everywhere.
+#
+# The researcher asked for sentiment after being told why it is weak here, so it
+# ships with the caveat attached rather than omitted. The reasons it is weak:
+#
+#   * The corpus is 129 messages from 28 substantive authors, ~95% Dutch.
+#   * 39% are questions put to a chatbot. "Ik heb schimmel in de voegen van de
+#     badkamer, wat kan ik het beste doen?" is a defect report shaped like a
+#     neutral enquiry — polarity scores it near zero while it describes real harm.
+#   * A lexicon cannot read negation reliably in Dutch word order, and there is
+#     no annotated set here to measure against, so no accuracy figure can be
+#     quoted honestly.
+#
+# The STANCE signal (reported a problem / asked a question / mentioned) remains
+# the primary measure. Valence is reported beside it, visually demoted, never as
+# the headline.
+version: "1.0.0"
+negative:
+  nl: ["koud", "kou", "tocht", "schimmel", "vocht", "vochtig", "duur", "te duur",
+       "kapot", "werkt niet", "lekt", "probleem", "last van", "moeilijk", "lastig",
+       "zorgen", "bang", "slecht", "erg", "vervelend", "hinder", "klacht",
+       "niet goed", "onvoldoende", "spijtig", "jammer", "helaas", "muf", "benauwd"]
+  en: ["cold", "draught", "draft", "mould", "mold", "damp", "expensive", "costly",
+       "broken", "doesn't work", "leak", "problem", "difficult", "hard to",
+       "worried", "worry", "bad", "poor", "annoying", "complaint", "struggle",
+       "unfortunately", "stuffy"]
+positive:
+  nl: ["goed", "prima", "fijn", "comfortabel", "warm genoeg", "tevreden", "blij",
+       "handig", "makkelijk", "gemakkelijk", "bespaart", "beter", "verbeterd",
+       "dank", "bedankt", "top", "mooi", "geholpen", "duidelijk", "nuttig"]
+  en: ["good", "great", "fine", "comfortable", "warm enough", "satisfied", "happy",
+       "easy", "convenient", "saves", "better", "improved", "thanks", "thank you",
+       "helpful", "clear", "useful"]
+# Negators flip the polarity of the next few tokens. Crude, and documented as such.
+negators:
+  nl: ["niet", "geen", "nooit", "nauwelijks", "zonder"]
+  en: ["not", "no", "never", "hardly", "without"]

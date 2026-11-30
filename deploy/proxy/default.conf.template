@@ -1,0 +1,57 @@
+# Only cloudflared (or, in the direct route, the published port) reaches this.
+# TLS ends at Cloudflare; this hop stays on the Docker network.
+
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+# Unknown Host header: close the connection without a response.
+server {
+    listen 8080 default_server;
+    server_name _;
+    location = /healthz { access_log off; return 200 "ok\n"; }
+    location / { return 444; }
+}
+
+# Housing association portal: built SPA + FastAPI backend.
+server {
+    listen 8080;
+    server_name ${PORTAL_HOSTNAMES};
+    root /usr/share/nginx/portal;
+    index index.html;
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+    location /api/ {
+        proxy_pass         http://portal-api:8088;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Forwarded-For   $remote_addr;
+        proxy_set_header   CF-Connecting-IP  $http_cf_connecting_ip;
+        proxy_http_version 1.1;
+    }
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# Telegram webhook ingress. Only production webhooks are routed; the n8n
+# editor, REST API and /webhook-test/ are deliberately unreachable from here.
+server {
+    listen 8080;
+    server_name ${BOT_HOSTNAME};
+    client_max_body_size 25m;
+
+    location /webhook/ {
+        proxy_pass         http://n8n:5678/webhook/;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto https;
+        proxy_read_timeout 300s;
+    }
+    location / { return 404; }
+}

@@ -1,0 +1,9 @@
+# Cloudflare Tunnel ingress for the containerised stack. No secrets here: the
+# connector authenticates with CF_TUNNEL_TOKEN from .env.
+#
+# Routing by hostname happens in the proxy (deploy/proxy/default.conf.template),
+# so this file stays the same on every server. Public hostnames are attached to
+# the tunnel in the Cloudflare dashboard (or with `cloudflared tunnel route dns`).
+metrics: 0.0.0.0:20241
+ingress:
+  - service: http://proxy:8080

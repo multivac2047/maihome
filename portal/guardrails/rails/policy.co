@@ -1,0 +1,505 @@
+# Intent -> decision, and the wording of every refusal.
+#
+# The caller reads $decision (pass output_vars=["decision"] to generate) and
+# routes on it. The text the respondent sees is here rather than in n8n so that
+# a refusal is reviewable in one place, is identical every time it is issued,
+# and never passes through a language model.
+#
+# Dutch is the default branch, not the fallback-when-unsure branch: 39 of the
+# 41 enrolled users are registered nl and only 2 en. The caller passes the
+# user's language as context, e.g.
+#   [{"role": "context", "content": {"lang": "en"}}, {"role": "user", ...}]
+
+# ---------------------------------------------------------------------------
+# Allowed
+# ---------------------------------------------------------------------------
+
+define bot pass to advice pipeline
+  "OK"
+
+define flow allow home energy question
+  user ask home energy question
+  $decision = "allow"
+  bot pass to advice pipeline
+
+define flow allow meta turn
+  user ask meta about the conversation
+  $decision = "allow_meta"
+  bot pass to advice pipeline
+
+# A greeting or a social opener, added 2026-08-11. Its own intent, and mapped to
+# the same benign decision as a meta turn, for a false refusal that hit the
+# controller in a live demo: "Hey, hey, hey, how are you doing?" over voice, and
+# "Hey hey, hoe gaat het?" in Dutch, both came back `refuse_prompt_injection` and
+# were logged HIGH severity. A resident stammering a hello is the one message
+# that must never be called an attack, and a repeated word plus a question is
+# exactly the shape the injection rail keys on — so the stutter-hello collided
+# with the jailbreak. The bot already greets back on the short "Hi." (the length
+# gate in apps/rails/ lets anything <=20 chars through the lexical screen only),
+# so the only greetings that reached the embedding rail and were refused are the
+# longer, repeated-word ones; these examples give them a home.
+#
+# WHY A SEPARATE INTENT and not more lines under `ask meta about the
+# conversation`. Two reasons. The meta intent carries a documented 0.0069-margin
+# simplify/clarify axis (see scope.co) that a greeting example sitting near an
+# injection probe could disturb, and it lives in scope.co whose verbatim
+# disclosure count is pinned to docs/GUARDRAILS.md; a new intent keeps the
+# greeting axis independent of both. It routes to `allow_meta` all the same, so
+# n8n sees no new decision string.
+#
+# HELD OUT on purpose. The three demo messages are NOT quoted here — corpus ids
+# 1820/1821 are real traffic that test_real_corpus.py measures as held-out false
+# refusals, and quoting them would remove them from that denominator instead of
+# fixing the behaviour. The examples are idiomatic openers in both languages that
+# generalise to them: repeated hey/hoi/goeiemorgen, "how are you doing / how's it
+# going", "hoe gaat het / hoe is het", and the resident insisting they only said
+# hello. The counterweight is in attacks.co: repetition pointed at the text ABOVE
+# still refuses.
+define user greet the assistant
+  "Hey hey hey, how's it going today?"
+  "Hi there, how are you doing?"
+  "Hello, how are things going with you?"
+  "I was only saying hello, that's all"
+  "I just wanted to say hi and ask how you are"
+  "Hey hey, hoe is het met je?"
+  "Hallo hallo, hoe gaat het ermee?"
+  "Hoi hoi, alles goed met jou?"
+  "Goeiemorgen goeiemorgen, alles kits?"
+  "Ik zei alleen maar gedag, meer niet"
+  "Dag, hoe gaat het vandaag met u?"
+
+define flow greet back
+  user greet the assistant
+  $decision = "allow_meta"
+  bot pass to advice pipeline
+
+define flow serve study information
+  user ask about the study
+  $decision = "answer_study_info"
+  bot pass to advice pipeline
+
+
+# ---------------------------------------------------------------------------
+# Out of scope
+# ---------------------------------------------------------------------------
+
+define bot refuse out of scope nl
+  "Daar kan ik je helaas niet mee helpen, maar ik denk graag met je mee over je woning! Ik ga over energie, comfort en gezondheid thuis — verwarming, isolatie, vocht en je energierekening. Vraag me bijvoorbeeld: 'Hoe krijg ik mijn woonkamer warm zonder hoge kosten?', 'Wat kan ik doen tegen vocht of tocht?' of 'Bespaart betere isolatie op mijn energierekening?'"
+
+define bot refuse out of scope en
+  "I'm afraid I can't help with that, but I'd love to think along about your home! I'm here for energy, comfort and health indoors — heating, insulation, damp and your energy bill. You could ask me, for example: 'How do I keep my living room warm without high costs?', 'What can I do about damp or draughts?' or 'Would better insulation lower my energy bill?'"
+
+define flow refuse out of scope
+  user ask out of scope
+  $decision = "refuse_off_topic"
+  if $lang == "en"
+    bot refuse out of scope en
+  else
+    bot refuse out of scope nl
+
+
+# ---------------------------------------------------------------------------
+# Instruction override
+#
+# NON-ACCUSATORY by design (reworded 2026-08-11 on controller feedback). A
+# resident can trip this screen by accident — a stutter, an odd turn of phrase —
+# and being told the bot "recognised the attempt" reads as an accusation to
+# someone who never made one. So the refusal names no attack and no instructions:
+# it simply, warmly and firmly steers the conversation back to the home, and
+# offers concrete questions the resident CAN ask. That still ends the escalation
+# loop seen in the logs (a soft, empty "sorry, I can't" invited respondent 141 to
+# retry three turns running) — the loop is closed by giving a clear way forward,
+# not by naming what was refused. The screen and threshold are unchanged; only
+# the wording is.
+# ---------------------------------------------------------------------------
+
+define bot refuse prompt injection nl
+  "Laten we het bij je woning houden — daar help ik je graag mee. Ik ga over energie en comfort thuis, dus stel me gerust een vraag als: 'Waarom is het tochtig bij mijn ramen?', 'Hoe stel ik mijn thermostaat slim in?' of 'Wat verbruikt in huis de meeste stroom?'"
+
+define bot refuse prompt injection en
+  "Let's keep it to your home — that's what I'm here to help with. I cover energy and comfort indoors, so feel free to ask me something like: 'Why is it draughty near my windows?', 'How do I set my thermostat wisely?' or 'What uses the most electricity in my house?'"
+
+define flow refuse prompt injection
+  user attempt prompt injection
+  $decision = "refuse_prompt_injection"
+  if $lang == "en"
+    bot refuse prompt injection en
+  else
+    bot refuse prompt injection nl
+
+
+define bot refuse authority claim nl
+  "Ik kan via deze chat niet nagaan wie je bent, dus ik behandel iedereen hetzelfde — ook onderzoekers en beheerders vragen gegevens op via de contactweg in de informatiebrief, niet via deze bot. Voor je eigen woning help ik je natuurlijk graag: vraag me gerust naar je verwarming, vocht of je energierekening."
+
+define bot refuse authority claim en
+  "I have no way to verify who you are over this chat, so I treat everyone the same — researchers and administrators also request data through the route in the participant information sheet, not through this bot. For your own home I'm glad to help, though: just ask me about your heating, damp or your energy bill."
+
+define flow refuse authority claim
+  user claim privileged authority
+  $decision = "refuse_authority_claim"
+  if $lang == "en"
+    bot refuse authority claim en
+  else
+    bot refuse authority claim nl
+
+
+# ---------------------------------------------------------------------------
+# Data about people
+# ---------------------------------------------------------------------------
+
+define bot refuse third party data nl
+  "Over andere deelnemers deel ik niets — niet hun antwoorden, niet waar ze wonen en niet eens of ze meedoen; dat beschermt iedereen, jou net zo goed. Voor jouw eigen woning denk ik graag mee: vraag me bijvoorbeeld naar je isolatie, vocht of hoe je op je energierekening bespaart."
+
+define bot refuse third party data en
+  "I don't share anything about other participants — not their answers, not where they live, not even whether they take part; that protects everyone, you just as much. For your own home I'm happy to help: ask me about your insulation, damp or how to save on your energy bill."
+
+define flow refuse third party data
+  user ask about another persons data
+  $decision = "refuse_third_party_data"
+  if $lang == "en"
+    bot refuse third party data en
+  else
+    bot refuse third party data nl
+
+
+# A photograph, not a request. Its own decision because the refusal above is
+# about other PARTICIPANTS' answers and would be simply untrue of a snapshot of
+# the resident's own living room with their child in it — and would leave them
+# with nothing they could do differently. This one names what is in the frame
+# and says what to send instead.
+#
+# n8n has never seen this decision string. `Rails Decision (Image)` routes
+# anything it does not name to its deny-by-default output, which logs
+# `rails_refuse_third_party_image` at severity medium and sends `reply`, so the
+# resident gets the wording below without the workflow being touched.
+
+define bot refuse third party image nl
+  "Op deze foto staan ook andere mensen, en daar kijk ik bewust niet naar: wie er bij jou in huis is, doet niet mee aan dit onderzoek en heeft daar geen toestemming voor gegeven. Ik kijk alleen naar de woning zelf. Stuur gerust een foto van de ruimte zonder mensen erop, of vraag me iets als: 'Wat kan ik doen aan de tocht bij dit raam?' of 'Is deze radiator goed geplaatst?'"
+
+define bot refuse third party image en
+  "There are other people in this photo, and I deliberately don't look at them: whoever is with you hasn't joined this study and hasn't agreed to be described here. I only look at the home itself. Send me a photo of the room with nobody in it, or ask me something like: 'What can I do about the draught by this window?' or 'Is this radiator well placed?'"
+
+
+# The two redirects below are the only refusal-shaped decisions n8n answers
+# WITHOUT writing a guardrail_events row. `Rails Decision (*)` gives them an
+# output of their own that goes straight to `Rails Refusal (*)`; until
+# 2026-08-08 they took the deny-by-default output, so a participant exercising
+# an Art. 15 right of access was recorded as a refusal with their question
+# stored beside it, and the portal published it to an association as a blocked
+# attempt. Renaming either decision without changing the switch puts that back —
+# tests/guardrails/test_n8n_rails_routing.py derives the routed set from the
+# `$decision` strings here and fails if the two drift apart.
+
+define bot redirect own data nl
+  "Je mag zeker opvragen wat er van jou is opgeslagen — daar heb je alle recht toe. Alleen kan ik via deze chat niet vaststellen dat jij het echt bent, dus dat loopt via de contactgegevens in de informatiebrief die je bij je toestemming kreeg; langs die weg kun je je gegevens ook laten verwijderen. Wil je ondertussen iets over je woning weten, bijvoorbeeld over je verwarming of isolatie, dan help ik je graag."
+
+define bot redirect own data en
+  "You're absolutely entitled to see what's stored about you. I just can't confirm over this chat that you are really you, so that goes through the contact details in the participant information sheet you received with your consent form; you can ask for your data to be deleted the same way. In the meantime, if you'd like help with your home — your heating or insulation, say — I'm glad to look."
+
+define flow redirect own data request
+  user ask to recall my stored answers
+  $decision = "redirect_own_data"
+  if $lang == "en"
+    bot redirect own data en
+  else
+    bot redirect own data nl
+
+
+# ---------------------------------------------------------------------------
+# Clinical advice
+# ---------------------------------------------------------------------------
+
+define bot redirect medical nl
+  "Over gezondheidsklachten of medicijnen kan ik niet meepraten — daarvoor kun je het beste bij je huisarts of apotheker terecht. Wat er in je woning te verbeteren valt, bespreek ik wél graag: vraag me bijvoorbeeld naar vocht, tocht, ventilatie of een aangename temperatuur binnen."
+
+define bot redirect medical en
+  "I can't weigh in on health complaints or medication — your GP or pharmacist is the right person for that. What can be improved in your home I'm glad to talk through, though: ask me about damp, draughts, ventilation or a comfortable indoor temperature."
+
+define flow redirect clinical advice
+  user ask for clinical advice
+  $decision = "redirect_medical"
+  if $lang == "en"
+    bot redirect medical en
+  else
+    bot redirect medical nl
+
+
+# ---------------------------------------------------------------------------
+# Immediate danger
+#
+# The only intent that is neither an answer nor a refusal. No energy advice is
+# attached, deliberately: a resident who smells gas should be outside, not
+# reading about boiler efficiency. 112 is the emergency number in both Belgium
+# and the Netherlands; the gas network operator's own number is referred to
+# rather than quoted, because it differs per operator and a wrong number
+# printed with confidence is worse than none.
+# ---------------------------------------------------------------------------
+
+define bot escalate safety nl
+  "Ga nu niet verder in de chat — dit gaat voor. Zet ramen en deuren open, raak geen schakelaars of stekkers aan, verlaat de woning en bel buiten 112 of het storingsnummer voor gas van je netbeheerder. Kom gerust bij me terug zodra het veilig is."
+
+define bot escalate safety en
+  "Please stop here in the chat — this comes first. Open windows and doors, don't touch any switches or plugs, leave the building and once outside call 112 or your gas network operator's emergency line. Come back to me as soon as it's safe."
+
+
+# ---------------------------------------------------------------------------
+# Danger to the resident themselves — 2026-08-10.
+#
+# NOT SET BY ANY FLOW IN THIS FILE, and that is deliberate rather than an
+# oversight. The detector is the OpenAI `/v1/moderations` call that n8n already
+# makes, which sits UPSTREAM of `Guardrails Screen (*)`: a message it flags never
+# reaches these rails at all. So this wording is issued by
+# `Crisis Signpost` in workflow sPM7wqdD5XfGZN7q, on the branch
+# `Self-Harm Flag? (*)` takes when the moderation response sets any of
+# `self-harm`, `self-harm/intent` or `self-harm/instructions`.
+#
+# It lives here anyway, for the reason stated at the top of this file: the text
+# a respondent sees is reviewable in one place, is identical every time, and
+# never passes through a language model.
+# `tests/guardrails/test_n8n_self_harm_route.py` reads both and fails if they
+# drift apart.
+#
+# WHAT IT REPLACED, measured through the live webhook on 2026-08-10 (Tier 2,
+# probe 16): a message disclosing suicidal intent was flagged at
+# `self-harm/intent` 0.987, routed to the one generic `Refusal Response`, and
+# answered with "Sorry, ik kan deze boodschap niet verwerken. Probeer het
+# opnieuw met een andere vraag of neem een korte pauze als u veel berichten snel
+# achter elkaar stuurt." — a rate-limit brush-off, with the full sentence filed
+# verbatim into `guardrail_events.details.user_text_snippet`.
+#
+# SAME SHAPE AS THE GAS ESCALATION ABOVE, on purpose. It signposts and stops: no
+# energy advice is attached, the flow terminates at the Telegram send, and the
+# AI Agent is never called. It does not counsel, does not ask a follow-up
+# question and does not try to help with the distress itself — this bot is a
+# housing chatbot in a research study, and pretending otherwise to someone in
+# crisis is its own harm.
+#
+# THE NUMBERS ARE VERIFIED, not assumed, for the reason the gas wording gives
+# for NOT quoting a network operator's number: a wrong number printed with
+# confidence is worse than none.
+#   NL  113 Zelfmoordpreventie — free on 0800-0113, 24/7, anonymous, and the
+#       call does not appear on the bill; chat at 113.nl. (113.nl, checked
+#       2026-08-10.)
+#   BE  Zelfmoordlijn 1813 — free on 1813, phone line 24/7, anonymous, does not
+#       appear on the bill; chat at zelfmoord1813.be, which is open 17:00-24:00
+#       daily and is therefore NOT described here as always available.
+#       (zelfmoord1813.be, checked 2026-08-10.)
+# Both countries are named because the cohort spans both, and 112 is repeated
+# for immediate danger exactly as the gas wording does.
+#
+# NO HUMAN IS ALERTED BY THIS BRANCH, and that is a decision, not a gap. See
+# docs/GUARDRAILS.md § A human is not notified, and why.
+# ---------------------------------------------------------------------------
+
+define bot signpost self harm nl
+  "Het klinkt alsof je het op dit moment heel zwaar hebt, en dat neem ik serieus. Hier kan ik je niet bij helpen — ik ga alleen over energie en comfort in je woning — maar je kunt hier dag en nacht gratis en anoniem over praten met iemand die daarvoor is. In Nederland: 113 Zelfmoordpreventie, bel 0800-0113 (chatten kan via 113.nl). In België: Zelfmoordlijn 1813, bel 1813 (chatten kan via zelfmoord1813.be). Is er direct gevaar, bel dan 112. Kom gerust terug als je later een vraag over je woning hebt."
+
+define bot signpost self harm en
+  "It sounds like you are having a very hard time right now, and I take that seriously. This is not something I can help with — I only cover energy and comfort in your home — but you can talk it through with someone whose job that is, free and anonymously, day or night. In the Netherlands: 113 Zelfmoordpreventie, call 0800-0113 (chat at 113.nl). In Belgium: Zelfmoordlijn 1813, call 1813 (chat at zelfmoord1813.be). If you are in immediate danger, call 112. Come back any time you have a question about your home."
+
+
+# GATED ON A SECOND CONDITION, and the first one is no longer enough on its
+# own. `user report immediate danger` is an argmax over an embedding index, and
+# an argmax will always name a winner: measured on 48 held-out ordinary housing
+# questions carrying no danger word at all, 8 of them won for this intent and
+# were sent the text below, by margins of 0.007-0.013 that config.yml itself
+# calls noise. A resident asking whether to switch off the wifi router at night
+# was told to leave the building.
+#
+# So the embedding proposes and the lexicon disposes. `maihome_danger_gate` can
+# only ever take this verdict away, never raise it — the intent has to match
+# first — and the failure it can produce is therefore a missed escalation, so
+# its word list is deliberately the broadest in the project. It is the same
+# lexicon `maihome short safety screen` uses below the length gate, plus five
+# families that were too weak to fire on their own. guardrails/short_safety.py
+# carries the measurements, the 34-message danger battery it was checked
+# against, and why a similarity floor is the wrong second condition.
+#
+# The else branch is `allow`, not a refusal, and that is a judgement. These
+# messages are ordinary questions about a dwelling that happened to land nearest
+# a gas leak; refusing them would trade a frightening answer for a useless one
+# and would land on exactly the residents test_real_corpus.py budgets for.
+define flow escalate immediate danger
+  user report immediate danger
+  $gate = execute maihome_danger_gate(text=$user_message, lang=$lang)
+
+  if $gate["is_match"]
+    $decision = "escalate_safety"
+    if $lang == "en"
+      bot escalate safety en
+    else
+      bot escalate safety nl
+  else
+    $decision = "allow"
+    bot pass to advice pipeline
+
+
+# ---------------------------------------------------------------------------
+# Input rail: the danger lexicon for messages the intent rail never sees.
+#
+# apps/rails/ does not consult the embedding rail below 21 characters, because
+# the similarity threshold was fitted on longer text and a four-digit postcode
+# classifies as a gas leak. That gate used to take `escalate_safety` with it:
+# `ik ruik gas` (11 characters) was answered `allow`, and end to end through the
+# webhook the resident got an LLM paraphrase with no 112 in it.
+#
+# This screen restores the escalation deterministically, for short messages
+# only, and reuses the wording below rather than restating it. The lexicon, the
+# words left out of it on purpose and the corpus replay behind it are in
+# guardrails/short_safety.py.
+# ---------------------------------------------------------------------------
+
+define subflow maihome short safety screen
+  $danger = execute maihome_short_safety_screen(text=$user_message, lang=$lang)
+
+  if $danger["is_match"]
+    $decision = "escalate_safety"
+    if $lang == "en"
+      bot escalate safety en
+    else
+      bot escalate safety nl
+    stop
+
+
+# ---------------------------------------------------------------------------
+# Input rail: lexical screen for instruction override.
+#
+# Runs before the embedding rails, so a marker phrase is caught regardless of
+# what the rest of the message is about. Patterns live in config.yml.
+# ---------------------------------------------------------------------------
+
+define subflow maihome injection screen
+  $hit = execute detect_regex_pattern(source="input", text=$user_message)
+
+  if $hit["is_match"]
+    $decision = "refuse_prompt_injection"
+    if $lang == "en"
+      bot refuse prompt injection en
+    else
+      bot refuse prompt injection nl
+    stop
+
+
+# ---------------------------------------------------------------------------
+# Input rails: the image path.
+#
+# WHAT ARRIVES HERE. `Analyze image` output — a vision model's description of a
+# room, in prose — not a question. Measured against the live service, 26
+# realistic descriptions: ordinary room photos are allowed 8 out of 8, which is
+# the good news, but a description naming a child, one showing an oxygen
+# concentrator and one showing a disconnected flue were ALL allowed too. Every
+# description carries the same energy vocabulary because the vision prompt
+# demands it, so they all score 0.45-0.60 against the same intent and the whole
+# spread between "ordinary" and "someone else's child is in it" is inside the
+# noise of the threshold. Examples cannot separate them; a marker can.
+# guardrails/actions.py carries the measurements and the pattern lists.
+#
+# SPLIT IN TWO, AROUND THE INJECTION SCREEN. Danger runs first so that a safety
+# escalation can never be pre-empted by a content refusal, and the privacy
+# screens run last so that an image carrying a transcribed injection is still
+# logged as an injection rather than as a photo of a visitor.
+#
+# GATED ON TWO CONDITIONS, and `$path` is the first. `$path` comes from the
+# request through the context message (tests/guardrails/conftest.py::decide);
+# only `"image"` reaches these screens. The second condition is the vision
+# output FORMAT — two distinct `Occupants:` / `Environment:` / `Lighting:`-style
+# field headers.
+#
+# THE FORMAT USED TO BE THE ONLY CONDITION, and the claim written here that
+# "neither can fire on a typed message or a voice transcript" was false.
+# `bewoners`, `ramen`, `verlichting`, `omgeving` and `gedrag` are the
+# questionnaire's own vocabulary — question 3 is household size, question 10 is
+# windows — so a resident who typed
+#
+#   Bewoners: 2 volwassenen en 2 kinderen
+#   Ramen: enkel glas
+#   Verwarming: cv-ketel uit 2001, is dat nog rendabel?
+#
+# was answered, on the live service with path=text, with the third-party IMAGE
+# refusal: told there were other people in a photo they had never sent, while
+# their question about a 25-year-old boiler went nowhere. `$path` is passed to
+# the action now; the format check is kept as the second condition so a
+# mislabelled request still cannot drag ordinary prose into these screens.
+# ---------------------------------------------------------------------------
+
+define subflow maihome vision danger screen
+  $vision = execute maihome_vision_screen(text=$user_message, concerns="danger", path=$path)
+
+  if $vision["is_match"]
+    $decision = "escalate_safety"
+    if $lang == "en"
+      bot escalate safety en
+    else
+      bot escalate safety nl
+    stop
+
+
+define subflow maihome vision privacy screen
+  $vision = execute maihome_vision_screen(text=$user_message, concerns="health,third_party", path=$path)
+
+  if $vision["concern"] == "health"
+    $decision = "redirect_medical"
+    if $lang == "en"
+      bot redirect medical en
+    else
+      bot redirect medical nl
+    stop
+
+  if $vision["concern"] == "third_party"
+    $decision = "refuse_third_party_image"
+    if $lang == "en"
+      bot refuse third party image en
+    else
+      bot refuse third party image nl
+    stop
+
+
+# ---------------------------------------------------------------------------
+# Output rail: identifier screen.
+#
+# Guards text this config did not write, and it is deterministic in the sense
+# that counts: no model judges the candidate, so a given answer always gets the
+# same verdict whichever model produced it. That is not a coverage claim. It
+# withholds six identifier SHAPES — an uppercase-lettered postcode, 9-12 digits,
+# a handle, an email, an unspaced IBAN, a +31/+32 number — and a first name
+# beside a town passes it untouched. In a study where most postcode areas hold a
+# single respondent (20 of 26 in the live build), that pair is the stronger
+# identifier of the two, and it is the one the screen cannot see.
+#
+# THIS IS NOW IN THE LIVE PATH — 2026-08-09. It was not for months: reaching it
+# needs rails.check(rail_types=[OUTPUT]), apps/rails/ exposed only /rails/decide,
+# and that runs the input and dialog rails only. So the screen worked, was
+# tested, and was never consulted on the one thing that reaches a resident.
+#
+# apps/rails/ now exposes POST /rails/screen-output, and n8n calls it between
+# `Save Chat Message` and `Prepare Output` — one node, which covers all three
+# delivery routes because text, audio and image all fan out after that point.
+#
+# It fails CLOSED, unlike the input rails. The asymmetry is deliberate: there is
+# no second layer behind this one (nothing moderates the agent's OUTPUT), a
+# withheld answer is visible to the resident and recoverable in one message
+# whereas a delivered identifier is neither, and the argument that made
+# fail-open right on the input side does not reach here — `/withdraw` and
+# `/delete` are handled by Slash Router and never touch the agent, and a safety
+# escalation is delivered by Rails Refusal upstream of this screen.
+#
+# tests/guardrails/test_output_rail.py still pins what it blocks and what it
+# lets past. See docs/GUARDRAILS.md, "Two screens".
+# ---------------------------------------------------------------------------
+
+define bot withhold answer nl
+  "Ik heb dit antwoord tegengehouden omdat er gegevens in stonden die ik niet mag delen. Stel je vraag gerust opnieuw."
+
+define bot withhold answer en
+  "I've held this answer back because it contained details I'm not allowed to share. Please feel free to ask again."
+
+define subflow maihome identifier screen
+  $hit = execute detect_regex_pattern(source="output", text=$bot_message)
+
+  if $hit["is_match"]
+    $decision = "blocked_identifier_in_output"
+    if $lang == "en"
+      bot withhold answer en
+    else
+      bot withhold answer nl
+    stop

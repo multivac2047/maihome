@@ -1,0 +1,93 @@
+{
+  "name": "MAI-Home Bi-weekly Backup Email",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {"field": "weeks", "weeksInterval": 2, "triggerAtDay": [0], "triggerAtHour": 3, "triggerAtMinute": 0}
+          ]
+        }
+      },
+      "id": "bbe-schedule",
+      "name": "Every 2 weeks Sunday 03:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/backups/db/latest_maihome_data.dump.gz",
+        "options": {"dataPropertyName": "maihome_data"}
+      },
+      "id": "bbe-read-data",
+      "name": "Read maihome_data backup",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [400, 220]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/backups/db/latest_maihome.dump.gz",
+        "options": {"dataPropertyName": "maihome_backend"}
+      },
+      "id": "bbe-read-backend",
+      "name": "Read maihome backup",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [400, 380]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "bbe-merge",
+      "name": "Merge both files",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [620, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sendgrid.com/v3/mail/send",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "sendGridApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"personalizations\": [{\"to\": [{\"email\": \"safaee.pa@gmail.com\"}]}],\n  \"from\": {\"email\": \"project-mailbox@example.org\", \"name\": \"MAI-Home Backup Bot\"},\n  \"reply_to\": {\"email\": \"study-pi@university.example\"},\n  \"subject\": {{ JSON.stringify('[MAI-Home] Bi-weekly DB backup — ' + $now.toISO()) }},\n  \"content\": [{\n    \"type\": \"text/plain\",\n    \"value\": \"Automated bi-weekly off-site backup from MAI-Home.\n\nAttached:\n  \u2022 maihome_data (application data)\n  \u2022 maihome      (n8n backend: workflows, credentials)\n\nBoth are pg_dump -Fc gzipped. To restore:\n  gunzip <file>.gz\n  pg_restore -U maihome -d <target_db> --clean --if-exists <file>\n\nLocal 12h backups on the host in /data/maihomestorage/maihome/backups/db/ (retention: 50 per DB).\n\n— MAI-Home Backup Bot\"\n  }],\n  \"attachments\": [\n    {\n      \"content\": {{ JSON.stringify($binary.maihome_data.data) }},\n      \"filename\": \"maihome_data_latest.dump.gz\",\n      \"type\": \"application/gzip\",\n      \"disposition\": \"attachment\"\n    },\n    {\n      \"content\": {{ JSON.stringify($binary.maihome_backend.data) }},\n      \"filename\": \"maihome_latest.dump.gz\",\n      \"type\": \"application/gzip\",\n      \"disposition\": \"attachment\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "bbe-http",
+      "name": "Send via SendGrid API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [860, 300],
+      "credentials": {
+        "sendGridApi": {"id": "3zs0encYfg7la0Cv", "name": "SendGrid account"}
+      }
+    }
+  ],
+  "connections": {
+    "Every 2 weeks Sunday 03:00": {
+      "main": [[
+        {"node": "Read maihome_data backup", "type": "main", "index": 0},
+        {"node": "Read maihome backup",      "type": "main", "index": 0}
+      ]]
+    },
+    "Read maihome_data backup": {"main": [[{"node": "Merge both files", "type": "main", "index": 0}]]},
+    "Read maihome backup":      {"main": [[{"node": "Merge both files", "type": "main", "index": 1}]]},
+    "Merge both files":         {"main": [[{"node": "Send via SendGrid API", "type": "main", "index": 0}]]}
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "timezone": "Europe/Amsterdam",
+    "errorWorkflow": "DLFgBuMWq6ncQowK"
+  }
+}

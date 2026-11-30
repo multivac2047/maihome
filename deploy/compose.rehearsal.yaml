@@ -1,0 +1,10 @@
+# Overlay for an isolated rehearsal restore:
+#   docker compose -f compose.yaml -f compose.rehearsal.yaml ...
+# Cuts the stack off from the internet, so the restored copy cannot reach
+# Telegram (and so cannot move the production bot's webhook), OpenAI, SMTP or
+# Cloudflare, whatever credentials it holds. restore.sh --rehearsal uses it.
+# For the test-bot stage, restore.sh --test-bot-token-file leaves this overlay
+# out after swapping every Telegram credential to the test bot.
+networks:
+  egress:
+    internal: true

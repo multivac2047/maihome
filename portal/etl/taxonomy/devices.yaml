@@ -1,0 +1,92 @@
+# Device / system lexicon — rebuilt 2026-08-06.
+#
+# v1 fused structured ownership answers (q9 "what heating do you have") with
+# free-text mentions and labelled the result "causing difficulty". That was
+# simply wrong: 126 of 139 rows were ownership, so a panel titled "systems
+# causing difficulty" was in fact a prevalence chart. Owning a boiler is not a
+# problem with a boiler.
+#
+# DIFFICULTY is now derived from free text ONLY — a respondent who writes about
+# a system is expressing friction with it, whether they report a fault ("i have
+# troubles with my boiler") or ask an unresolved question ("hoeveel kost dit per
+# jaar?"). Both are actionable signals for an asset owner; neither is inferable
+# from ownership.
+#
+# Ownership remains available, separately and honestly labelled, from q9/q10/
+# q12/q13/q16 via the Homes panel.
+#
+# Vocabulary is taken from the corpus, not from expectation — the appliances
+# people actually asked about are irons, fridges, freezers, televisions on
+# standby and phone chargers, none of which v1 contained.
+version: "2.0.0"
+devices:
+  boiler_ch:
+    label_en: "Boiler / central heating"
+    label_nl: "Ketel / centrale verwarming"
+    patterns: ["ketel", "cv ", "boiler", "centrale verwarming", "central heating",
+               "condensatieketel", "gasketel", "verwarmingsketel"]
+  underfloor:
+    label_en: "Underfloor heating"
+    label_nl: "Vloerverwarming"
+    patterns: ["vloerverwarming", "underfloor"]
+  thermostat:
+    label_en: "Thermostat and controls"
+    label_nl: "Thermostaat en bediening"
+    patterns: ["thermostaat", "thermostat", "graden", "nachtverlaging", "setback"]
+  heat_pump:
+    label_en: "Heat pump"
+    label_nl: "Warmtepomp"
+    patterns: ["warmtepomp", "heat pump"]
+  oil_heating:
+    label_en: "Oil heating"
+    label_nl: "Stookolie"
+    patterns: ["stookolie", "mazout", "oil heating"]
+  portable_heater:
+    label_en: "Portable / electric heater"
+    label_nl: "Bijzetkachel / elektrisch vuurtje"
+    patterns: ["vuurtje", "kacheltje", "bijzetkachel", "elektrische kachel",
+               "space heater", "infrarood", "infrared"]
+  aircon_cooling:
+    label_en: "Air conditioning and cooling"
+    label_nl: "Airconditioning en koeling"
+    patterns: ["airco", "air conditioning", "ac ", "ventilator", "koelen"]
+  ventilation:
+    label_en: "Ventilation / extractor"
+    label_nl: "Ventilatie / afzuiging"
+    patterns: ["ventilatie", "afzuig", "dampkap", "ventilation", "extractor", "wtw"]
+  windows_glazing:
+    label_en: "Windows and glazing"
+    label_nl: "Ramen en beglazing"
+    patterns: ["raam", "ramen", "glas", "beglazing", "window", "glazing", "kozijn"]
+  insulation:
+    label_en: "Insulation"
+    label_nl: "Isolatie"
+    patterns: ["isolatie", "isoleren", "geisoleerd", "geïsoleerd", "spouwmuur",
+               "pur", "pureplaat", "zoldervloer", "kelderplafond", "insulation"]
+  hot_water_sys:
+    label_en: "Hot water system"
+    label_nl: "Warmwatersysteem"
+    patterns: ["warm water", "geiser", "hot water", "douche", "shower"]
+  solar_meter:
+    label_en: "Solar panels and metering"
+    label_nl: "Zonnepanelen en meter"
+    patterns: ["zonnepanelen", "solar", "digitale meter", "salderings",
+               "saladerings", "terugleveren", "injectie"]
+  fridge_freezer:
+    label_en: "Fridge and freezer"
+    label_nl: "Koelkast en diepvries"
+    patterns: ["frigo", "koelkast", "diepvries", "vriezer", "fridge", "freezer"]
+  laundry:
+    label_en: "Washing machine and dryer"
+    label_nl: "Wasmachine en droogkast"
+    patterns: ["wasmachine", "droger", "droogkast", "washing machine", "dryer",
+               "vaatwas", "dishwasher", "wasdroger", "tumble"]
+  iron:
+    label_en: "Iron"
+    label_nl: "Strijkijzer"
+    patterns: ["strijkijzer", "strijken", "stoomstrijkijzer", "iron"]
+  tv_electronics:
+    label_en: "TV and electronics on standby"
+    label_nl: "Tv en elektronica op stand-by"
+    patterns: ["televisie", "tv ", "stand-by", "standby", "gsm", "opladen",
+               "batterij", "charging", "laptop"]

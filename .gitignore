@@ -1,0 +1,86 @@
+# ===============================================================
+# MAI-Home — files NOT committed to git
+# Secrets, machine-local data, backups. Everything else IS tracked.
+# ===============================================================
+
+# --- Secrets ---
+compose/.env
+compose/.env.*
+!compose/.env.example
+
+# Private TLS key (cert is OK to commit as it's publicly served anyway; key never)
+volumes/postgres-ssl/*.key
+
+# --- Live data volumes (regenerates from schema + workflow) ---
+volumes/postgres/
+volumes/n8n/
+volumes/mysql/
+
+# Encrypted n8n media store: residents' photographs and voice recordings.
+# The .img is a 4 GiB LUKS2 container and the directory is its mountpoint.
+# Never commit either — the image is ciphertext but it is still their data,
+# and the mountpoint exposes plaintext while the volume is unlocked.
+volumes/n8n-binary/
+volumes/n8n-binary.img
+
+# --- Local backups (kept on VM, not in git) ---
+backups/
+*.bak
+*.bak.*
+
+# --- Live workflow exports (regenerable from n8n; may embed tokens) ---
+MAI-Home_Telegram_v3*.json
+workflow_live_*.json
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Dataset exports (participant data, even pseudonymised) ---
+data/exports/
+**/participant_map.private.json
+**/*.private.json
+
+# --- Claude Code local state ---
+.claude/
+
+# --- Node / Python artifacts (future-proofing) ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- IDE & OS noise ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# --- Temp files ---
+/tmp/*
+*.tmp
+
+# --- Housing association portal ---
+portal/.env.portal
+# ...and every timestamped backup of it. Mirrors the `compose/.env.*` rule above.
+# Without this, `cp .env.portal .env.portal.bak-<date>` before an edit leaves a
+# file holding PORTAL_DB_SUPERPASS / SMTP_PASSWORD / INVITE_PEPPER staged for
+# commit. Caught on 2026-08-14 with two such backups already untracked.
+portal/.env.portal.*
+!portal/.env.portal.example
+portal/var/
+portal/apps/web/node_modules/
+portal/**/.venv/
+
+# --- Built web bundle: not published ---
+# dist/ is a build artefact, and it embedded a compiled copy of the participant
+# geography in map/places.ts. Nobody reading the source needs it; run
+# `npm run build` in portal/apps/web to produce it locally.
+portal/apps/web/dist/
+
+# containerised stack (deploy/)
+deploy/.env
+deploy/.env.*
+!deploy/.env.example

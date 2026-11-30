@@ -1,0 +1,1279 @@
+/* Layout and components. Density and precision carry the "futuristic" feel;
+   there are no glows, gradients, or shadows on anything a reader measures. */
+
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+           clip:rect(0 0 0 0);white-space:nowrap;border:0 }
+.muted { color: var(--text-muted) }
+.small { font-size: var(--step--1) }
+.fullpage { display:grid;place-items:center;min-height:100dvh }
+
+/* ---------------------------------------------------------------- shell */
+.shell { min-height:100dvh; display:flex; flex-direction:column }
+.shell__header {
+  display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;
+  padding:0.75rem 1.5rem; background:var(--surface-1);
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20;
+}
+.shell__brand { display:flex; align-items:center; gap:0.625rem }
+.shell__mark { width:26px;height:26px;border-radius:7px;
+  background:linear-gradient(135deg,var(--series-1),var(--series-3)) }
+.shell__name { font-weight:650; letter-spacing:-0.01em; line-height:1.1 }
+.shell__sub { font-size:var(--step--1); color:var(--text-muted); line-height:1.1 }
+.shell__nav { display:flex; gap:0.125rem; flex-wrap:wrap; margin-inline-start:auto }
+.shell__link {
+  padding:0.375rem 0.75rem; border-radius:999px; text-decoration:none;
+  color:var(--text-secondary); font-size:var(--step--1); font-weight:550; white-space:nowrap;
+}
+.shell__link:hover { background:var(--surface-sunken); color:var(--text-primary) }
+.shell__link.is-active { background:var(--text-primary); color:var(--surface-1) }
+.shell__tools { display:flex; align-items:center; gap:0.5rem }
+.shell__main { padding:1.5rem; max-width:1180px; width:100%; margin:0 auto;
+               display:flex; flex-direction:column; gap:1.25rem }
+
+/* --------------------------------------------------------------- inputs */
+.select, .field input {
+  font:inherit; font-size:var(--step--1); color:var(--text-primary);
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:0.375rem 0.625rem;
+}
+.field { display:flex; flex-direction:column; gap:0.3rem; margin-bottom:0.875rem }
+.field > span { font-size:var(--step--1); font-weight:600; color:var(--text-secondary) }
+.field input { padding:0.55rem 0.7rem; font-size:var(--step-0) }
+
+.btn { font:inherit; font-size:var(--step--1); font-weight:600; cursor:pointer;
+  border-radius:var(--radius-sm); padding:0.45rem 0.85rem;
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text-primary) }
+.btn:hover { background:var(--surface-sunken) }
+.btn--sm { padding:0.25rem 0.6rem; font-size:var(--step--1) }
+.btn--primary { background:var(--series-1); border-color:var(--series-1); color:#fff; width:100% ;
+                padding:0.65rem 1rem; font-size:var(--step-0) }
+.btn--primary:hover { filter:brightness(1.06); background:var(--series-1) }
+.btn--primary:disabled { opacity:0.6; cursor:progress }
+.btn--ghost { background:transparent }
+.btn--link { background:none; border:none; color:var(--series-1); text-decoration:underline;
+             padding:0.5rem 0; width:100% }
+.chip { display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;
+        background:var(--surface-sunken);border:1px solid var(--border) }
+.chip--warn { border-color:var(--status-warning) }
+
+/* ----------------------------------------------------------------- auth */
+.auth { min-height:100dvh; display:grid; grid-template-columns:1.1fr 1fr }
+@media (max-width:860px){ .auth { grid-template-columns:1fr } .auth__aside{display:none} }
+.auth__aside { position:relative; background:var(--surface-sunken); overflow:hidden;
+               display:flex; align-items:flex-end; padding:3rem }
+.auth__asideText { position:relative; max-width:34ch }
+.auth__asideText h1 { font-size:var(--step-3); line-height:1.15; letter-spacing:-0.02em; margin:0.5rem 0 }
+.auth__panel { display:flex; flex-direction:column; padding:2rem; background:var(--surface-1) }
+.auth__tools { display:flex; gap:0.5rem; justify-content:flex-end }
+.auth__form { margin:auto; width:100%; max-width:24rem }
+.auth__form h2 { font-size:var(--step-1); margin:0 0 1.25rem }
+
+/* -------------------------------------------------------------- figures */
+.hero { display:flex; gap:2rem; align-items:center; flex-wrap:wrap;
+        background:var(--surface-1); border:1px solid var(--border);
+        border-radius:var(--radius); padding:1.5rem }
+.hero__num { font-size:var(--step-4); font-weight:700; line-height:1; letter-spacing:-0.03em }
+.hero__copy h1 { font-size:var(--step-2); margin:0 0 0.35rem; letter-spacing:-0.02em }
+.hero__copy { flex:1; min-width:18rem }
+
+.figures { display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)) }
+.figure__head { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.875rem }
+.figure__head h2 { font-size:var(--step-1); margin:0; flex:1; letter-spacing:-0.01em }
+.figure__meta { display:flex; align-items:center; gap:0.5rem }
+.figure__note { margin:0.75rem 0 0; border-top:1px solid var(--border); padding-top:0.6rem }
+.figureSuppressed { padding:2rem 1rem; text-align:center; color:var(--suppressed-ink) }
+
+.cohortSuppressed { text-align:center; padding:3rem 1.5rem }
+.cohortSuppressed__icon { font-size:var(--step-3) }
+.cohortSuppressed h2 { font-size:var(--step-1); margin:0.5rem 0 }
+
+.filterbar { display:flex; gap:0.75rem; align-items:center }
+
+.tooltip { position:absolute; top:0; right:0; pointer-events:none;
+  background:var(--surface-2); border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm); padding:0.5rem 0.7rem; font-size:var(--step--1);
+  box-shadow:0 4px 16px rgb(0 0 0 / 0.10); max-width:16rem }
+.tooltip__muted { color:var(--text-muted) }
+
+.legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:var(--step--1);
+          color:var(--text-secondary); margin-bottom:0.75rem }
+.legend__item { display:inline-flex; align-items:center; gap:0.4rem }
+.legend__swatch { width:11px;height:11px;border-radius:3px;
+                  box-shadow:0 0 0 2px var(--surface-1) }
+
+.dstack__row { display:grid; grid-template-columns:190px 1fr; gap:0.75rem;
+               align-items:center; padding:0.3rem 0 }
+.dstack__label { font-size:var(--step--1); color:var(--text-primary); text-align:right }
+.dstack__bars { display:flex; align-items:center; min-height:22px }
+.dstack__seg { height:20px; border-radius:var(--mark-radius); position:relative;
+               display:flex; align-items:center; min-width:26px }
+.dstack__val { position:absolute; right:5px; font-size:11px; color:var(--surface-1);
+               font-family:var(--font-num) }
+.dstack__seg--none { display:none }
+
+.ttwin { width:100%; border-collapse:collapse; font-size:var(--step--1) }
+.ttwin th, .ttwin td { text-align:left; padding:0.45rem 0.6rem;
+                       border-bottom:1px solid var(--border) }
+.ttwin thead th { color:var(--text-muted); font-weight:600; font-size:var(--step--1) }
+.ttwin__num { text-align:right; font-family:var(--font-num) }
+
+.prose { max-width:70ch }
+.prose h1 { font-size:var(--step-2); letter-spacing:-0.02em }
+.prose h2 { font-size:var(--step-1); margin-top:2rem }
+
+/* ═══════════════ v2 — visual refinement ═══════════════
+   The first pass read as a generic admin template: flat cards on flat grey,
+   uniform type, no hierarchy. Density and typographic contrast do the work
+   here; there are still no glows or gradients on anything a reader measures. */
+
+body { background:
+  radial-gradient(1100px 520px at 12% -8%, color-mix(in oklab, var(--series-1) 7%, transparent), transparent 60%),
+  radial-gradient(900px 460px at 92% 0%, color-mix(in oklab, var(--series-3) 5%, transparent), transparent 55%),
+  var(--surface-0);
+  background-attachment: fixed; }
+
+.shell__header { backdrop-filter: blur(12px);
+  background: color-mix(in oklab, var(--surface-1) 86%, transparent); }
+.shell__main { padding-block: 2rem 4rem; gap: 1.75rem }
+
+.pagehead { margin-bottom: 0.25rem }
+.pagehead h1 { font-size: var(--step-2); letter-spacing:-0.025em; margin:0 0 0.35rem }
+.pagehead p { margin:0; max-width:62ch }
+
+.card { box-shadow: 0 1px 2px rgb(0 0 0 / 0.03); }
+.figure__head h2 { font-size:var(--step-1); font-weight:640 }
+
+/* hero — typographic contrast rather than decoration */
+.hero { background:var(--surface-1); gap:2.5rem; padding:1.75rem 2rem }
+.hero__stat { border-right:1px solid var(--border); padding-right:2.25rem }
+.hero__num { font-size:3.25rem; letter-spacing:-0.04em }
+
+/* ---- bars ---- */
+.hbar { position:relative }
+/* No clamp: labels are survey options and truncating one changes what it
+   means. Wrapping costs vertical space; a half-sentence costs comprehension. */
+.hbar__label { font-size:13px; line-height:1.25; color:var(--text-primary);
+  text-align:right; font-family:var(--font); overflow-wrap:anywhere }
+.hbar__value { font-size:12.5px; font-family:var(--font-num); fill:var(--text-secondary);
+  font-variant-numeric:tabular-nums }
+.hbar__withheld, .hbar__note { display:flex; align-items:center; gap:0.4rem;
+  margin:0.6rem 0 0; font-size:var(--step--1); color:var(--text-muted) }
+.icon { flex:none; vertical-align:-2px }
+
+.chartEmpty { display:flex; flex-direction:column; align-items:center; gap:0.35rem;
+  padding:2.5rem 1rem; color:var(--text-muted); text-align:center }
+.chartEmpty p { margin:0; font-weight:600; color:var(--text-secondary) }
+
+.tooltip { top:auto; bottom:100%; right:0; margin-bottom:0.4rem }
+.tooltip__big { font-size:var(--step-1); font-weight:650; letter-spacing:-0.02em }
+
+/* ---- advice library ---- */
+.advice { list-style:none; margin:0; padding:0; display:grid; gap:0.75rem }
+.advice__item { background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1rem 1.15rem; transition:border-color .12s }
+.advice__item:hover { border-color:var(--border-strong) }
+.advice__tags { display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem }
+.tag { font-size:11.5px; font-weight:600; letter-spacing:0.01em; padding:0.12rem 0.5rem;
+  border-radius:999px; background:var(--surface-sunken); color:var(--text-secondary);
+  border:1px solid var(--border) }
+.tag--topic { background:color-mix(in oklab, var(--series-1) 13%, var(--surface-1));
+  border-color:color-mix(in oklab, var(--series-1) 28%, var(--border));
+  color:var(--text-primary) }
+.tag--sub { font-family:var(--font-num); font-weight:500; text-transform:lowercase }
+.advice__text { margin:0 0 0.7rem; font-size:15px; line-height:1.55; max-width:82ch;
+  color:var(--text-primary) }
+.advice__scores { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap }
+
+.score { display:inline-flex; align-items:center; gap:0.45rem; font-size:var(--step--1) }
+.score__label { color:var(--text-muted) }
+.score__meter { width:74px; height:5px; border-radius:99px;
+  background:var(--surface-sunken); overflow:hidden }
+.score__fill { display:block; height:100%; background:var(--series-1); opacity:0.55 }
+.score__num { color:var(--text-secondary); font-size:12px }
+
+.searchbox { display:inline-flex; align-items:center; gap:0.45rem;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:0.3rem 0.6rem; color:var(--text-muted) }
+.searchbox input { border:none; background:none; outline:none; font:inherit;
+  font-size:var(--step--1); color:var(--text-primary); min-width:15rem }
+.filterbar--wrap { flex-wrap:wrap }
+
+/* ═══════════════ geography ═══════════════
+   Real coastlines, projected at build time. No tile server: the CSP forbids
+   external origins, and at four publishable areas a slippy map would imply a
+   resolution the data does not have. */
+.card--map { padding:1.25rem }
+.map { display:grid; grid-template-columns:1fr 260px; gap:1.5rem; align-items:start }
+@media (max-width:900px){ .map { grid-template-columns:1fr } }
+
+.map__svg { width:100%; height:auto; max-height:620px; display:block }
+.map__focus path { fill:color-mix(in oklab, var(--accent-teal) 13%, var(--surface-2));
+  stroke:color-mix(in oklab, var(--accent-teal) 45%, var(--border-strong)); stroke-width:1.1 }
+
+.map__marker { cursor:pointer }
+.map__halo { fill:none; stroke:var(--accent-teal); stroke-width:0; opacity:0 }
+.map__disc { fill:var(--accent-teal); fill-opacity:0.9;
+  stroke:var(--surface-1); stroke-width:2.5 }
+.map__marker:hover .map__disc, .map__marker:focus-visible .map__disc { fill-opacity:1 }
+.map__marker.is-on .map__halo { stroke-width:2.5; opacity:0.75 }
+.map__marker.is-on .map__disc { fill-opacity:1 }
+.map__marker.is-dim { opacity:0.35 }
+.map__discNum { text-anchor:middle; dominant-baseline:central; fill:#fff;
+  font-family:var(--font-num); font-size:13px; font-weight:600; pointer-events:none }
+.map__discLabel { text-anchor:middle; fill:var(--text-secondary); font-size:11.5px;
+  font-weight:600; pointer-events:none }
+
+.map__side { display:flex; flex-direction:column; gap:0.85rem }
+.map__note { margin:0; font-size:var(--step--1); color:var(--text-secondary) }
+.map__why { margin:0; display:flex; gap:0.45rem; align-items:flex-start;
+  font-size:var(--step--1); color:var(--text-muted);
+  border-top:1px solid var(--border); padding-top:0.75rem }
+.map__pooled { display:flex; gap:0.7rem; align-items:center; text-align:left;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:0.7rem 0.8rem; cursor:pointer;
+  font:inherit; font-size:var(--step--1); color:var(--text-primary) }
+.map__pooled:hover { border-color:var(--border-strong) }
+.map__pooled.is-on { border-color:var(--ochre);
+  background:color-mix(in oklab, var(--ochre) 12%, var(--surface-2)) }
+.map__pooled small { display:block; color:var(--text-muted); font-size:11.5px }
+.map__pooledNum { font-size:var(--step-1); font-weight:650; color:var(--text-secondary) }
+
+.chipfilter { font:inherit; font-size:var(--step--1); cursor:pointer;
+  background:color-mix(in oklab, var(--series-1) 12%, var(--surface-1));
+  border:1px solid color-mix(in oklab, var(--series-1) 34%, var(--border));
+  color:var(--text-primary); border-radius:999px; padding:0.25rem 0.7rem }
+.chipfilter:hover { background:color-mix(in oklab, var(--series-1) 20%, var(--surface-1)) }
+.map__legend { list-style:none; margin:0; padding:0; display:grid; gap:0.3rem }
+.map__legendItem { display:flex; align-items:center; gap:0.55rem; width:100%;
+  font:inherit; font-size:var(--step--1); text-align:left; cursor:pointer;
+  background:transparent; border:1px solid transparent; border-radius:var(--radius-sm);
+  padding:0.4rem 0.55rem; color:var(--text-primary) }
+.map__legendItem:hover { background:var(--surface-sunken) }
+.map__legendItem.is-on { border-color:var(--ochre);
+  background:color-mix(in oklab, var(--ochre) 15%, var(--surface-1)) }
+	.map__legendDot { width:10px; height:10px; border-radius:99px; flex:none;
+  background:var(--accent-teal); box-shadow:0 0 0 2px var(--surface-1) }
+.map__legendName { flex:1; line-height:1.25 }
+.map__legendNum { color:var(--text-secondary); font-size:12px }
+.map__svg { max-height:470px }
+
+/* ═══════════════ single-page dashboard ═══════════════ */
+.dash { display:flex; flex-direction:column; gap:1.1rem }
+
+.kpis { display:grid; gap:0.85rem;
+  grid-template-columns:repeat(auto-fit,minmax(168px,1fr)) }
+.kpi { background:var(--surface-1); border:1px solid var(--border);
+  border-top:2px solid var(--accent-teal); border-radius:var(--radius);
+  padding:0.9rem 1.05rem }
+.kpi__value { font-size:1.85rem; font-weight:700; letter-spacing:-0.03em; line-height:1.1 }
+.kpi__label { font-size:11px; letter-spacing:0.09em; text-transform:uppercase;
+  color:var(--text-muted); font-weight:600; margin-top:0.15rem }
+
+.grid6 { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+  grid-auto-rows:minmax(0,auto); align-items:start }
+@media (max-width:1180px){ .grid6 { grid-template-columns:repeat(2,1fr) } }
+@media (max-width:760px){ .grid6 { grid-template-columns:1fr } }
+
+.panel { background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1rem 1.15rem 1.15rem;
+  display:flex; flex-direction:column }
+.panel--wide { grid-row:span 1 }
+.panel__head { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.9rem }
+.panel__dot { width:8px; height:8px; border-radius:99px; flex:none }
+.panel__head h2 { font-size:0.95rem; font-weight:640; margin:0; letter-spacing:-0.01em }
+.panel__n { font-size:11px; color:var(--text-muted);
+  background:var(--surface-sunken); border-radius:99px; padding:0.05rem 0.42rem }
+.panel__note { margin-inline-start:auto; font-size:11px; color:var(--text-muted) }
+.panelEmpty { display:flex; align-items:center; justify-content:center; gap:0.5rem;
+  flex:1; color:var(--text-muted); font-size:var(--step--1); text-align:center;
+  padding:1.5rem 0.5rem }
+
+.bars { list-style:none; margin:0; padding:0; display:grid; gap:0.55rem }
+.bars__row { display:grid; grid-template-columns:1fr 40% auto; gap:0.6rem;
+  align-items:center }
+.bars__label { font-size:12.5px; color:var(--text-secondary); line-height:1.3;
+  overflow-wrap:anywhere }
+.bars__track { height:9px; border-radius:99px; background:var(--surface-sunken);
+  overflow:hidden }
+.bars__fill { display:block; height:100%; border-radius:99px }
+.bars__num { font-size:11.5px; color:var(--text-muted); min-width:2.2rem;
+  text-align:right }
+.bars__withheld, .bars__note { display:flex; align-items:center; gap:0.35rem;
+  margin:0.75rem 0 0; font-size:11.5px; color:var(--text-muted) }
+/* The display cap is a cap, not a disclosure control, so it reads as an action
+   the reader can take rather than as the locked line beneath it. */
+.bars__more { display:inline-flex; align-items:center; gap:0.3rem; margin:0.7rem 0 0;
+  padding:0; border:0; background:none; cursor:pointer; font:inherit;
+  font-size:11.5px; color:var(--text-secondary); text-decoration:underline;
+  text-underline-offset:2px }
+.bars__more:hover { color:var(--text-primary) }
+
+.valence { margin-top:1rem; border-top:1px solid var(--border); padding-top:0.85rem }
+.valence__head { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.55rem }
+.valence__title { font-size:12.5px; font-weight:600; color:var(--text-secondary) }
+.tag--warn { background:color-mix(in oklab, var(--status-warning) 18%, var(--surface-1));
+  border-color:color-mix(in oklab, var(--status-warning) 42%, var(--border));
+  color:var(--text-secondary); font-size:10.5px }
+/* Three tracks side by side rather than one stacked track, because the tones
+   overlap: a resident counted as negative may also be counted as positive, so
+   the segments of a single 100%-wide bar would be drawing a partition the data
+   never forms. Each track is the whole published denominator; the fills are
+   free to sum past 100% and, at n=25, they do (16+80+44). */
+.valence__rows { list-style:none; margin:0; padding:0; display:grid; gap:0.45rem }
+.valence__row { display:grid; grid-template-columns:4.6rem 1fr auto; gap:0.55rem;
+  align-items:center }
+.valence__label { font-size:11.5px; font-weight:600 }
+.valence__track { height:9px; border-radius:99px; background:var(--surface-sunken);
+  overflow:hidden }
+/* min-width rather than a percentage floor: it keeps 1-of-40 visible without
+   inflating the drawn width away from the printed share beside it. */
+.valence__fill { display:block; height:100%; min-width:3px; border-radius:99px }
+.valence__val { display:flex; align-items:baseline; gap:0.35rem; justify-content:flex-end;
+  font-size:11.5px; color:var(--text-muted); min-width:3.9rem;
+  font-variant-numeric:tabular-nums }
+.valence__pct { font-weight:600; color:var(--text-secondary) }
+.valence__basis, .valence__caveat { margin:0.7rem 0 0; font-size:11px;
+  line-height:1.45; color:var(--text-muted) }
+.valence__caveat { display:flex; gap:0.4rem }
+
+.safety { display:flex; flex-direction:column; gap:0.8rem; flex:1 }
+.safety__hero { display:flex; align-items:center; gap:0.75rem }
+.safety__num { font-size:2.4rem; font-weight:700; letter-spacing:-0.03em;
+  line-height:1; color:var(--text-primary) }
+.safety__cap { font-size:12.5px; color:var(--text-secondary); line-height:1.35 }
+/* Sits between the hero number and the breakdown because it governs both, and
+   carries a rule in the panel's own accent so it reads as part of the figure
+   rather than as page furniture the eye skips on the way to the number. */
+.safety__scope { margin:0; font-size:11.5px; line-height:1.4;
+  color:var(--text-secondary); font-weight:600;
+  border-inline-start:2px solid var(--accent-pink); padding-inline-start:0.55rem }
+.safety__list { list-style:none; margin:0; padding:0; display:grid; gap:0.35rem }
+.safety__list li { display:flex; align-items:center; gap:0.5rem; font-size:12px;
+  background:var(--surface-sunken); border-radius:var(--radius-sm);
+  padding:0.4rem 0.6rem; color:var(--text-secondary) }
+.safety__sev { width:7px; height:7px; border-radius:99px; flex:none;
+  background:var(--status-warning) }
+.safety__sev--high { background:var(--accent-pink) }
+.safety__n { color:var(--text-primary); font-weight:600; min-width:1.8rem }
+.safety__note { font-size:11px; margin:auto 0 0; line-height:1.45 }
+
+.chipfilter--lg { align-self:flex-start; padding:0.4rem 0.9rem; font-size:var(--step-0) }
+
+/* compact map inside the dashboard grid */
+.map--compact { grid-template-columns:1fr; gap:0.75rem }
+.map--compact .map__svg { max-height:300px }
+.map--compact .map__note, .map--compact .map__why { font-size:11px }
+.map--compact .map__legendItem { padding:0.25rem 0.4rem; font-size:12px }
+
+/* ═══════════════ insights: needs+action, stated vs revealed, funnel ═══════════
+   Structure taken from the researcher's original dashboard HTML. */
+.sectionhead { display:flex; align-items:center; gap:0.6rem; margin:1.6rem 0 0.2rem;
+  font-size:12px; text-transform:uppercase; letter-spacing:1.3px;
+  color:var(--text-muted); font-weight:650 }
+.sectionhead__mark { width:8px; height:8px; border-radius:2px;
+  background:linear-gradient(135deg,var(--accent-teal),var(--series-1)) }
+.sectionhead small { text-transform:none; letter-spacing:0; font-weight:400;
+  color:var(--text-muted); font-size:12px }
+
+.needgrid { display:grid; gap:0.9rem;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr)) }
+.needcard { background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1rem 1.1rem; display:flex;
+  flex-direction:column; gap:0.4rem }
+.needcard__top { display:flex; align-items:baseline; justify-content:space-between }
+.needcard__n { font-size:1.9rem; font-weight:700; letter-spacing:-0.03em; line-height:1 }
+.needcard__pct { font-size:12px; color:var(--text-muted) }
+.needcard__nm { font-size:0.95rem; font-weight:640; margin:0; line-height:1.3 }
+.needcard__bar { height:4px; border-radius:4px; min-width:8px;
+  background:linear-gradient(90deg,var(--accent-teal),var(--series-1)) }
+/* the "so what" line — a first measure, from the curated library */
+/* Block, not flex-row: as a row the uppercase label and the trailing link
+   became flex items and squeezed the measure text into a ~10ch column. */
+.needcard__act { display:block; margin:0.35rem 0 0; font-size:12px;
+  line-height:1.5; color:var(--text-secondary);
+  border-top:1px dashed var(--border); padding-top:0.55rem }
+.needcard .tag { align-self:flex-start; margin-top:0.15rem }
+
+.srrow { padding:0.7rem 0; border-bottom:1px solid var(--border) }
+.srrow:last-child { border-bottom:0 }
+.srrow__h { display:flex; justify-content:space-between; align-items:baseline;
+  font-size:13.5px; margin-bottom:0.45rem }
+.srbar { display:flex; height:24px; border-radius:7px; overflow:hidden;
+  border:1px solid var(--border); gap:2px; background:var(--surface-sunken) }
+.srbar div { display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:#06101f; min-width:0;
+  font-family:var(--font-num) }
+.srleg { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:11.5px;
+  color:var(--text-muted); margin-top:0.45rem }
+.srleg i { display:inline-block; width:9px; height:9px; border-radius:2px;
+  margin-right:0.35rem; vertical-align:-1px }
+
+.funnel { display:grid; gap:0.3rem }
+.funnel__row { display:grid; grid-template-columns:52px 1fr 46px; gap:0.6rem;
+  align-items:center; font-size:12px }
+.funnel__lab { color:var(--text-muted); font-family:var(--font-num); font-size:11px }
+.funnel__track { height:13px; border-radius:5px; background:var(--surface-sunken);
+  overflow:hidden }
+.funnel__fill { display:block; height:100%;
+  background:linear-gradient(90deg,var(--accent-teal),var(--series-1)) }
+.funnel__n { text-align:right; color:var(--text-muted); font-size:11.5px }
+.needcard__actLabel { font-size:10px; text-transform:uppercase; letter-spacing:0.08em;
+  color:var(--text-muted); font-weight:650 }
+.needcard__act p { margin:0.25rem 0 0.45rem; font-size:12px; line-height:1.5;
+  color:var(--text-secondary) }
+.needcard__more { display:inline-flex; align-items:center; gap:0.35rem;
+  font-size:11.5px; color:var(--accent-teal-ink); text-decoration:none; font-weight:600 }
+.needcard__more:hover { text-decoration:underline }
+.note--inline { display:flex; gap:0.5rem; align-items:flex-start; margin-top:0.9rem }
+.cloud { display:flex; flex-wrap:wrap; gap:0.4rem 1.1rem; align-items:baseline;
+  line-height:1.6; padding:0.6rem 0.2rem }
+.cloud__w { color:var(--text-primary); font-weight:600; letter-spacing:-0.01em;
+  transition:color .12s }
+.cloud__w sup { font-size:0.55em; color:var(--text-muted); margin-left:0.18rem;
+  font-weight:500; vertical-align:super }
+.cloud__w--muted { color:var(--text-muted); opacity:.5; font-weight:400 }
+
+
+.pcards { display:grid; gap:0.9rem; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)) }
+.pcard { background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1rem 1.1rem }
+.pcard__n { font-size:1.7rem; font-weight:700; letter-spacing:-0.03em; line-height:1 }
+.pcard__t { font-size:12.5px; color:var(--text-muted); margin-top:0.25rem }
+.pcard__bar { height:4px; border-radius:4px; margin:0.6rem 0 0.7rem;
+  background:linear-gradient(90deg,var(--accent-violet),var(--accent-teal)) }
+.pcard__traits { list-style:none; margin:0; padding:0; display:grid; gap:0.3rem;
+  font-size:12px; color:var(--text-secondary) }
+.pcard__traits li { padding-left:0.85rem; position:relative; line-height:1.4 }
+.pcard__traits li:before { content:"·"; position:absolute; left:0.2rem;
+  color:var(--accent-teal); font-weight:700 }
+
+.sectionhead--major { margin-top:2.2rem; font-size:13px; letter-spacing:1.5px;
+  color:var(--text-secondary) }
+.sectionhead--major .sectionhead__mark { width:10px; height:10px }
+
+/* province choropleth. The land itself is painted by .map__land below; these
+   paths carry only the tint, so an area with two residents is a wash ON ground
+   rather than the only shape on the plate that is not the card colour. */
+.map__provinces path { fill:none; fill-opacity:1;
+  stroke:var(--map-coast); stroke-width:0.7;
+  transition:fill-opacity .15s, stroke .15s }
+.map__prov.has-data { fill:var(--ochre); cursor:pointer;
+  stroke:color-mix(in oklab, var(--ochre) 62%, var(--map-coast)) }
+.map__prov.has-data:hover, .map__prov.has-data:focus-visible {
+  stroke:var(--ochre-ink); stroke-width:1.7 }
+.map__prov.is-on { stroke:var(--ochre-ink); stroke-width:2.2 }
+.map__prov.is-dim { opacity:.4 }
+
+/* Where two postcode zones share a province, the plate cuts it between them
+   along the bisector of their nearest respondent postcodes. That line is read
+   off two centroids, not off anybody's published outline, so it is dashed —
+   every solid boundary here is an administrative one, and this one must not be
+   mistaken for the 1xxx/3xxx border it only approximates. */
+.map__provSplit { pointer-events:none }
+.map__provSplit line { fill:none; stroke:var(--ochre-ink); stroke-opacity:.5;
+  stroke-width:0.9; stroke-dasharray:3 2.6 }
+
+.map__badges { pointer-events:none }
+.map__badge circle { fill:color-mix(in oklab, var(--surface-0) 82%, transparent);
+  stroke:var(--ochre); stroke-width:1.2; pointer-events:auto; cursor:pointer }
+.map__badge text { text-anchor:middle; dominant-baseline:central;
+  fill:var(--text-primary); font-family:var(--font-num); font-weight:500;
+  pointer-events:none }
+.map__badge.is-on circle { fill:var(--ochre) }
+.map__badge.is-on text { fill:#06101f }
+
+.map__cities circle { fill:var(--text-muted); opacity:.7 }
+.map__cities text { fill:var(--text-muted); font-size:9.5px; opacity:.85 }
+
+.map__legendName small { display:block; color:var(--text-muted); font-size:10.5px;
+  line-height:1.3; margin-top:1px }
+.map__legendDot { background:var(--ochre) }
+.tooltip--map { top:auto; bottom:0.6rem; right:0.6rem; max-width:13rem }
+.map__svg { max-height:430px }
+/* The drawing is portrait (~0.7:1). A wide short box letterboxed it; this
+   gives it a slot shaped like the thing it contains. */
+.map { grid-template-columns:minmax(280px,0.62fr) minmax(260px,1fr);
+  align-items:start; gap:2rem }
+
+
+/* zoomable map stage */
+.map__stage { position:relative }
+/* The frame was taller than the data. Crop to what the landmass needs and let
+   the legend column carry its own weight. */
+.map__svg { max-height:530px; width:100%; touch-action:none; user-select:none }
+.map__zoom { position:absolute; top:0.6rem; right:0.6rem; display:flex;
+  flex-direction:column; gap:0.25rem }
+.map__zoom button { width:30px; height:30px; font-size:16px; line-height:1;
+  background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-primary); border-radius:8px; cursor:pointer; font-weight:600 }
+.map__zoom button:hover { background:var(--surface-sunken); border-color:var(--border-strong) }
+.map__provLabels text { text-anchor:middle; fill:var(--text-muted);
+  pointer-events:none; opacity:.75 }
+.map__pooled--static { cursor:default }
+.map__pooled--static:hover { border-color:var(--border) }
+
+/* ═══════════════ survey-plate chrome ═══════════════
+   Grounded in the subject: an asset manager reading a building survey of
+   housing stock. Display face is a surveyor's condensed stencil; the section
+   header is a drafting title block carrying the thing a survey plate always
+   carries — what it covers and how much of the stock it speaks for.
+   That is structure encoding something true, not decoration. */
+
+body { background:
+  radial-gradient(1200px 620px at 8% -10%, color-mix(in oklab, var(--ochre) 6%, transparent), transparent 58%),
+  radial-gradient(900px 480px at 96% 2%, color-mix(in oklab, var(--series-1) 7%, transparent), transparent 52%),
+  var(--surface-0);
+  background-attachment: fixed }
+
+h1, h2, h3, .kpi__value, .hero__num, .safety__num, .needcard__n, .pcard__n {
+  font-family: var(--font-display); font-weight:400; letter-spacing:0 }
+h1 { font-size:clamp(1.6rem, 2.6vw, 2.15rem); line-height:1.08 }
+
+/* the title block */
+.sectionhead { position:relative; display:flex; align-items:baseline; gap:0.7rem;
+  margin:2.4rem 0 1rem; padding:0 0 0.5rem; border-bottom:1px solid var(--border);
+  font-family:var(--font-display); font-size:1.02rem; letter-spacing:0.02em;
+  text-transform:none; color:var(--text-primary); font-weight:400 }
+.sectionhead:after { content:""; position:absolute; left:0; bottom:-1px;
+  width:64px; height:2px; background:var(--ochre) }
+.sectionhead__mark { display:none }
+.sectionhead small { font-family:var(--font); font-size:11.5px; letter-spacing:0;
+  color:var(--text-muted); margin-inline-start:auto; text-align:right;
+  max-width:46ch; line-height:1.4 }
+.sectionhead--major { font-size:1.28rem }
+.sectionhead--major:after { width:96px; height:2px }
+
+/* dimension ticks — a drafting rule, and each tick is a real threshold mark */
+.pagehead { position:relative; padding-bottom:0.9rem; margin-bottom:0.4rem }
+.pagehead:after { content:""; position:absolute; left:0; right:0; bottom:0; height:7px;
+  background-image:repeating-linear-gradient(90deg,
+    var(--border) 0 1px, transparent 1px 13px);
+  border-bottom:1px solid var(--border) }
+
+.shell__name { font-family:var(--font-display); font-size:1.12rem; letter-spacing:0.01em }
+.shell__sub { font-size:11.5px; letter-spacing:0.02em }
+.shell__link { font-family:var(--font-display); font-size:0.95rem; letter-spacing:0.015em;
+  border-radius:4px; padding:0.3rem 0.7rem }
+.shell__link.is-active { background:var(--ochre); color:#15181E }
+.shell__mark { border-radius:5px;
+  background:linear-gradient(140deg, var(--ochre), var(--series-1)) }
+
+/* KPI plates: ochre rule, condensed numerals */
+.kpi { border-top:2px solid var(--ochre); border-radius:6px }
+.kpi__value { font-size:2.15rem; letter-spacing:0 }
+.kpi__label { font-family:var(--font); font-size:10px; letter-spacing:0.11em }
+
+.panel, .card, .needcard, .pcard, .advice__item { border-radius:6px }
+.panel__head h2 { font-family:var(--font-display); font-size:1.02rem; font-weight:400 }
+.panel__dot { width:6px; height:6px; border-radius:1px }
+.panel__note { font-size:10.5px; letter-spacing:0.02em }
+
+.eyebrow, .kpi__label { font-family:var(--font) }
+.tag { border-radius:3px; font-family:var(--font); letter-spacing:0.01em }
+.btn { border-radius:5px; font-family:var(--font-display); font-weight:400;
+  font-size:0.95rem; letter-spacing:0.015em }
+.select, .field input, .searchbox { border-radius:5px }
+.nbadge, .panel__n { border-radius:3px; font-family:var(--font-num) }
+.map__zoom button { border-radius:5px }
+.chipfilter { border-radius:4px; font-family:var(--font-display) }
+
+/* Suppression hatch reads as drafting hatch here — it belongs to the same
+   drawing vocabulary rather than looking like a broken image. */
+/* In-study land with no respondents gets the drafting hatch. Previously this
+   rule was EMPTY, so study area, foreign territory and open sea sat within
+   0.05:1 of each other and the plate could not say "nobody here". */
+.map__prov:not(.has-data) {
+  fill:url(#nodataHatch); stroke:var(--border-strong); stroke-width:0.9 }
+.bars__track, .funnel__track, .score__meter, .valence__track { border-radius:2px }
+.bars__fill, .funnel__fill, .valence__fill { border-radius:2px }
+
+.auth__asideText h1 { font-family:var(--font-display); font-size:2.5rem; line-height:1.1 }
+/* three columns: the drawing, its key, and what the chosen area asks for */
+.map { grid-template-columns:minmax(270px,0.58fr) minmax(215px,0.42fr) minmax(230px,0.5fr) }
+@media (max-width:1080px){ .map { grid-template-columns:1fr 1fr } }
+@media (max-width:760px){ .map { grid-template-columns:1fr } }
+.map__aside { border-left:1px solid var(--border); padding-left:1.4rem }
+.areaneeds__h { font-family:var(--font-display); font-size:0.98rem;
+  display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;
+  padding-bottom:0.5rem; border-bottom:1px solid var(--border); margin-bottom:0.7rem }
+.areaneeds__h .num { font-size:11px; color:var(--text-muted) }
+.areaneeds__list { list-style:none; margin:0; padding:0; display:grid; gap:0.55rem }
+.areaneeds__list li { position:relative; display:grid;
+  grid-template-columns:1fr auto; gap:0.5rem; align-items:baseline;
+  padding:0.35rem 0.5rem; border-radius:3px; overflow:hidden }
+.areaneeds__bar { position:absolute; inset:0 auto 0 0;
+  background:color-mix(in oklab, var(--ochre) 20%, transparent); border-radius:3px }
+.areaneeds__lab { position:relative; font-size:12px; line-height:1.35;
+  color:var(--text-secondary) }
+.areaneeds__n { position:relative; font-size:11.5px; color:var(--text-muted) }
+.map__key { display:grid; gap:0.4rem; font-size:11px; color:var(--text-muted);
+  border-top:1px solid var(--border); padding-top:0.7rem }
+.map__keyRow { display:flex; align-items:center; gap:0.45rem }
+.map__keySw { width:16px; height:10px; background:var(--ochre); border-radius:1px }
+.map__keyDot { width:6px; height:6px; border-radius:99px;
+  background:var(--surface-0); border:1px solid var(--ochre-ink) }
+.map__keyHatch { width:16px; height:10px; border:1px solid var(--border-strong);
+  background-image:repeating-linear-gradient(45deg,
+    var(--border-strong) 0 1px, transparent 1px 4px) }
+.map__legendItem.is-locked { opacity:.5; cursor:not-allowed }
+.map__legendItem.is-locked:hover { background:transparent }
+
+/* the border separated nothing once the column wrapped */
+@media (max-width:1080px){
+  .map__aside { border-left:0; padding-left:0; border-top:1px solid var(--border);
+    padding-top:1.1rem } }
+
+/* No gradients on marks the reader measures — tokens.css says so, and a
+   gradient makes two bars of different length different colours at the tip. */
+.needcard__bar { background:var(--ochre) }
+.funnel__fill { background:var(--accent-teal) }
+.pcard__bar { background:var(--accent-violet) }
+.shell__mark { background:var(--ochre) }
+
+/* A withheld month must never read as a short bar. It was 22px on the baseline
+   beside a 139px bar, which reads as "about 4" — a suppression that reports a
+   value is a suppression that failed. Full height, hatched, off the scale. */
+
+/* Figures belong in the mono face — tabular numerals are what make a page read
+   as an instrument, and they were set in the display face. */
+.kpi__value, .needcard__n, .pcard__n, .safety__num, .hero__num {
+  font-family:var(--font-num); font-weight:500; letter-spacing:-0.01em }
+
+/* Withheld cloud terms must not read as small live terms. */
+.cloud__w--muted { opacity:.42; text-decoration:line-through;
+  text-decoration-thickness:1px; text-decoration-color:var(--border-strong) }
+
+/* Light needs the ink steps wherever a hue carries text rather than fill. */
+.map__badge text { fill:var(--text-primary) }
+.tooltip__big { color:var(--text-primary) }
+
+
+/* ═══════════════ sign-in ═══════════════
+   Was the worst screen in the product: a full-width #3987e5 slab for the CTA —
+   a colour the tokens reserve for DATA marks — no ochre anywhere, and a grid
+   drawn at 1.21:1 that read as compression noise rather than graph paper. It
+   is the only screen a first-time reader sees, and the identity used to switch
+   on only after authentication. */
+.auth { grid-template-columns:1.05fr 1fr }
+.auth__aside { padding:3.5rem; background:var(--surface-sunken) }
+.auth__aside:after { content:"";
+  position:absolute; left:3.5rem; top:3.5rem; width:96px; height:2px;
+  background:var(--ochre) }
+.auth__asideText { position:relative; max-width:30ch; padding-bottom:0.5rem }
+.auth__asideText .eyebrow { font-family:var(--font-num); letter-spacing:0.16em;
+  color:var(--ochre); font-size:11px }
+.auth__asideText h1 { font-family:var(--font-display); font-size:2.35rem;
+  line-height:1.12; letter-spacing:0; margin:0.75rem 0 0.9rem;
+  color:var(--text-primary) }
+.auth__asideText p { color:var(--text-secondary); font-size:0.95rem;
+  line-height:1.6; max-width:34ch }
+
+.auth__panel { padding:3rem 3.5rem }
+.auth__form { max-width:23rem }
+.auth__form h2 { font-family:var(--font-display); font-size:1.5rem;
+  font-weight:400; margin-bottom:0.35rem }
+.auth__formSub { color:var(--text-muted); font-size:0.85rem; margin:0 0 1.6rem;
+  line-height:1.5 }
+.btn--primary { background:var(--ochre); border-color:var(--ochre); color:#15181E;
+  font-family:var(--font-display); font-size:1rem; letter-spacing:0.02em }
+.btn--primary:hover { background:var(--ochre); filter:brightness(1.08) }
+.btn--link { color:var(--text-secondary); text-decoration:none;
+  font-family:var(--font); font-size:0.85rem }
+.btn--link:hover { color:var(--text-primary); text-decoration:underline }
+
+
+/* ═══════════════ critic round 1, medium findings ═══════════════ */
+
+/* The ambient radial washes were the most generic thing on the page — the
+   signature of every dark analytics product. The ground is flat now; texture
+   belongs to the drawing, not behind it. */
+body { background: var(--surface-0) }
+
+/* Section rhythm was inverted: a MAJOR head had less space above it than a
+   minor one, so the hierarchy read backwards. */
+.sectionhead { margin:2rem 0 0.85rem }
+.sectionhead--major { margin:3.4rem 0 0.7rem }
+
+/* Ochre had one weight everywhere — five KPI caps and every section rule at
+   2px — so it carried no rank. Three weights, and it comes off the KPI caps
+   entirely so the accent means "section" rather than "anything important". */
+.sectionhead--major:after { height:3px; width:104px }
+.sectionhead:after { height:1px; width:56px;
+  background:color-mix(in oklab, var(--ochre) 72%, transparent) }
+.kpi { border-top:1px solid var(--border) }
+.kpi:first-child { border-top-color:var(--ochre) }
+
+/* The smallest, lowest-contrast type was carrying the explanatory load. */
+.kpi__label { font-size:11px; letter-spacing:0.07em; color:var(--text-secondary) }
+.panel__note, .sectionhead small { color:var(--text-secondary) }
+
+/* Condensed had become the default UI face. It is a display voice; chrome goes
+   back to the body face so the headings can actually stand out. */
+.shell__link, .btn { font-family:var(--font); font-weight:600;
+  font-size:0.855rem; letter-spacing:0.005em }
+.btn--primary { font-family:var(--font); font-weight:700; font-size:0.92rem }
+
+/* One padding scale. */
+.card, .panel, .needcard, .pcard, .advice__item { padding:var(--pad-plate) }
+.card--map { padding:var(--pad-plate) }
+
+/* At <=1080 the three-column map orphaned its third child into a half-width
+   column beside nothing. */
+@media (max-width:1080px){ .map { grid-template-columns:1fr } }
+
+/* The label cell was 148px for text that needs ~2 lines at 12.5px. */
+.bars__row { grid-template-columns:minmax(0,1.6fr) minmax(84px,1fr) auto }
+
+/* A row title set smaller than its own explanation. */
+.srrow__h { font-size:15px; font-weight:600 }
+.srrow__h span { font-size:13px; font-weight:400 }
+
+/* 0.55 opacity was a dark-mode softening move that made this mark disappear on
+   paper; the meter gets its own ink instead of dimming a data colour. */
+.score__fill { background:var(--meter-ink); opacity:1 }
+
+/* Method was a 612px column in a 1180px container. */
+.prose { max-width:74ch }
+.prose .ttwin { max-width:none }
+
+/* Interactive chrome uses --action, never --series-1. */
+.btn--link { color:var(--action) }
+.needcard__more { color:var(--action) }
+.map__legendItem:focus-visible { outline-color:var(--ochre) }
+
+
+/* ═══════════════════════ consortium credits ═══════════════════════
+   The logo band does NOT theme. Saamo and PXL are black-on-white, TU/e is a
+   specific red, Wonen Zuid and Weller are deep purple: inverting or tinting
+   any of them in dark mode would misrepresent someone else's brand, and
+   dropping them onto a graphite ground makes the two black marks vanish. So
+   the band carries its own fixed light ground in both themes and the marks sit
+   on it unaltered. --logo-band is deliberately a constant, not a token. */
+.authWrap { min-height:100dvh; display:flex; flex-direction:column }
+.authWrap > .auth { flex:1; min-height:0 }
+
+/* Pure white, not an off-white: several marks (Weller, Wonen Zuid, Interreg)
+   come from JPEGs and carry an opaque white background. On any off-white ground
+   that background reads as a visible rectangle around the logo. White makes it
+   disappear. */
+.partners { --logo-band:#FFFFFF; --logo-band-line:#E3E6EB;
+  border-top:1px solid var(--border-strong); background:var(--surface-1) }
+.partners__band { background:var(--logo-band);
+  border-bottom:1px solid var(--logo-band-line);
+  display:flex; flex-wrap:wrap; align-items:flex-start;
+  gap:1.25rem 3rem; padding:1.5rem clamp(1.25rem, 5vw, 3.5rem) }
+.partners__group { display:flex; flex-direction:column; gap:0.6rem; min-width:0 }
+
+/* the drafting micro-label already used for section heads on the dashboard */
+.partners__label { margin:0; font-family:var(--font-num); font-size:9.5px;
+  letter-spacing:0.14em; text-transform:uppercase; font-weight:500;
+  color:#5B6472 }
+.partners__label:before { content:""; display:block; width:40px; height:2px;
+  background:var(--ochre); margin-bottom:0.45rem }
+
+.partners__row { list-style:none; margin:0; padding:0;
+  display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem 1.5rem }
+.partners__row img { display:block; width:auto; height:32px;
+  /* third-party marks: no filter, no mix-blend-mode, ever */ }
+
+.partners__credit { margin:0; padding:0.85rem clamp(1.25rem, 5vw, 3.5rem);
+  font-size:0.8rem; line-height:1.6; color:var(--text-secondary) }
+.partners__credit strong { font-weight:600; color:var(--text-primary) }
+.partners__credit a { color:var(--accent-teal-ink, var(--text-primary));
+  text-decoration:underline; text-underline-offset:2px }
+.partners__credit a:hover { text-decoration-thickness:2px }
+.partners__sep { color:var(--text-muted) }
+
+/* Inside the dashboard the band is a footer, not a hero: one row, smaller. */
+.partners--compact .partners__band { gap:1rem 2.25rem; padding:1.1rem clamp(1.25rem,5vw,3.5rem) }
+.partners--compact .partners__row img { height:24px }
+.partners--compact .partners__row { gap:0.5rem 1.1rem }
+
+@media (max-width:860px){
+  .partners__band { gap:1.1rem 1.75rem; padding:1.25rem 1.25rem }
+  .partners__row img { height:26px }
+}
+@media (prefers-reduced-motion:no-preference){
+  .partners__row img { transition:opacity .15s ease }
+}
+
+
+/* ── housing-association bar, above the fold ──────────────────────────
+   Same fixed light ground as the foot band, for the same reason: these are
+   third-party marks and several are black or white-on-red, so they cannot sit
+   on a themed surface. */
+.topbar { --logo-band:#FFFFFF; --logo-band-line:#E3E6EB;
+  background:var(--logo-band);
+  border-bottom:1px solid var(--logo-band-line) }
+.topbar__inner { display:flex; align-items:flex-start; justify-content:space-between;
+  gap:1.5rem 3rem; flex-wrap:wrap; padding:0.9rem clamp(1.25rem, 5vw, 3.5rem) }
+.topbar__inst { display:flex; flex-direction:column; gap:0.6rem }
+.topbar .partners__row { gap:0.5rem 1.6rem }
+
+/* The aside pinned its copy to the bottom edge (align-items:flex-end), which
+   left roughly the top 45% of the panel empty on a 1000px viewport — the
+   single largest hole on the screen. Centred, with the stamp still anchored
+   bottom-right, the column reads as one block instead of two. */
+.auth__aside { align-items:center }
+.authWrap .auth { min-height:0 }
+
+@media (max-width:860px){
+  .topbar__inner { padding:0.75rem 1.25rem; gap:1rem 1.5rem }
+  .topbar .partners__row img { max-height:30px }
+}
+
+
+/* ── cumulative participation curve ───────────────────────────────────
+   Replaces the monthly bar chart. The old `.tl__*` rules are dead and are
+   deliberately not kept around: one of them (.tl__bar{background:var(--accent-teal)}
+   at app.css:650) beat the muted rule's `background:none`, so a WITHHELD month
+   painted as the tallest fully saturated bar on the chart. On a product whose
+   thesis is that suppressed must never read as a value, that was the worst
+   defect on the page. A cumulative curve has no per-period cell to withhold, so
+   the failure mode cannot recur. */
+.curve { position:relative }
+.curve__axis { font-family:var(--font-num); font-size:10.5px; fill:var(--text-muted) }
+.curve__end  { font-family:var(--font-num); font-size:12.5px; font-weight:500;
+               fill:var(--text-secondary) }
+.curve__tip  { position:absolute; top:0; pointer-events:none; max-width:15rem }
+.curve__tip--right { right:0 }
+.curve__tip--left  { left:0 }
+
+@media (max-width:700px){
+  .curve__axis { font-size:9.5px }
+}
+
+
+/* ── the hero field ───────────────────────────────────────────────────
+   Forty dots, one per resident, gathering into eight groups of five and
+   dispersing again. Five is K_CELL, so the motion states the product's own
+   rule. It replaces both the static graph-paper grid and the survey stamp:
+   the grid was decoration, and the stamp was a clipboard form pretending to
+   be a design element. */
+.hf { position:absolute; inset:0; width:100%; height:100%;
+      pointer-events:none; z-index:0 }
+.hf__dot  { fill:var(--ochre) }
+.hf__ring { stroke:var(--ochre); stroke-width:0.28; vector-effect:non-scaling-stroke }
+
+/* The ground under the field is flat, and stays flat.
+   Four decorative layers used to be declared for this panel — two sheets of
+   graph paper, an ochre wash and a feathering gradient at the seam — and NONE
+   of them rendered: each was cancelled by a later rule, the last of them by its
+   own next declaration (`background:linear-gradient(...)` then
+   `background-image:none`). They were deleted rather than repaired. The seam
+   they were meant to soften does not exist either: HeroField confines every dot
+   to x >= 42 and the copy column is 30ch wide, so nothing ever drifts under a
+   sentence. The dots are the only mark on this panel, which is the point. */
+.auth__asideText { position:relative; z-index:2; max-width:34ch }
+
+/* One quiet line where the stamp used to shout. */
+.auth__legend { margin:1.35rem 0 0; padding-top:0.9rem;
+  border-top:1px solid var(--border);
+  font-family:var(--font-num); font-size:11px; line-height:1.6;
+  letter-spacing:0.03em; color:var(--text-muted); max-width:38ch }
+
+@media (prefers-reduced-motion:reduce){
+  .hf__dot { fill:var(--ochre) }
+}
+
+
+/* ═══════════════════════ the method note ═══════════════════════
+   Same stack and the same plates as the dashboard, deliberately: the method
+   note is not a separate document with its own manners, it is the page that
+   explains the one next to it, and a reader who arrives from a figure should
+   recognise the furniture. */
+.method { display:flex; flex-direction:column; gap:1.1rem }
+
+/* Measured text, and measured tables. At the full 1180px plate a two-column
+   count table throws its numbers to the far edge, a hand-span away from the
+   label they belong to; 52rem keeps label and value in one fixation. */
+.method .card > p { max-width:74ch }
+.method .card > p:first-child { margin-top:0 }
+.method .card > p:last-child { margin-bottom:0 }
+.method .card > .ttwin { margin:1.1rem 0 0; max-width:52rem }
+
+/* A third line on the KPI plate. The dashboard's plates are a value and a
+   label because a dashboard number needs no gloss; a provenance number does —
+   "26 postcode areas" means something quite different once you know 20 of them
+   hold one person. */
+.kpi__note { margin-top:0.3rem; font-size:11px; line-height:1.35;
+  color:var(--text-muted); font-family:var(--font) }
+
+/* ═══════════════ the map plate, rebuilt ═══════════════
+   Layer order matters and it is the order the SVG draws in: water, foreign
+   land, the landmass, the graticule lines, the choropleth, rivers, the
+   graticule readings, cities, dots, postcode areas, region totals, furniture.
+   Everything below the dots is orientation and is toned to stay under them —
+   toned, not buried: a reading printed under the tint is not toned, it is
+   gone. */
+
+/* ---- ground ---- */
+.map__sea { fill:var(--map-sea) }
+.map__context path { fill:var(--map-foreign); stroke:var(--map-coast);
+  stroke-width:0.6; stroke-opacity:.55 }
+.map__land path { fill:var(--map-land); stroke:var(--map-coast);
+  stroke-width:0.9; stroke-linejoin:round }
+
+/* The projection's own 1° grid. It appears with the province layer and is the
+   reason the scale bar is believable: 1° of longitude IS 94.3 viewBox units
+   here, by construction, not by drafting. */
+.map__grat line { stroke:var(--map-grat); opacity:.55 }
+
+/* The readings that name those lines are TYPE, and --map-grat is a hairline
+   colour: against bare land the pair is 1.88:1 in light and 2.00:1 in dark,
+   and 8.7px numerals need 4.5:1. So they take the same treatment as every
+   other name on this plate — --text-secondary under a --map-land halo, which
+   is what lets a name read against whatever it lands on. No opacity step
+   either: at .9 the darkest choropleth tint pulled dark back to 4.36:1. */
+.map__gratLabels text { fill:var(--text-secondary); font-family:var(--font-num);
+  pointer-events:none; paint-order:stroke; stroke:var(--map-land);
+  stroke-width:2.4px; stroke-linejoin:round }
+
+/* Past 4x the outlines are a dozen straight segments spanning tens of km, so
+   they stop asserting themselves and let the postcode layer carry the view. */
+.map__provinces.is-receded { opacity:.42 }
+.map__provinces.is-receded .map__prov { stroke-width:0.4 }
+
+/* ---- water ---- */
+.map__water path { fill:var(--map-sea); fill-opacity:.9; stroke:none }
+/* Neutral-cool, not --series-1: that hue is reserved for data marks, and as a
+   river it was the most saturated thing on a plate whose data is ochre. */
+.map__water .map__river { fill:none; stroke:var(--map-river); opacity:.7;
+  stroke-linecap:round; stroke-linejoin:round }
+
+/* ---- place names ---- */
+.map__cities circle { fill:var(--text-muted); opacity:.55 }
+.map__cities text { fill:var(--text-muted); font-family:var(--font-display);
+  opacity:.85; pointer-events:none; paint-order:stroke;
+  stroke:var(--map-land); stroke-width:2.4px; stroke-linejoin:round }
+.map__cities .is-major circle { fill:var(--text-secondary); opacity:.85 }
+.map__cities .is-major text { fill:var(--text-secondary) }
+/* Cities are orientation; once the postcode names are up they are no longer
+   what the reader is looking at, so they step back rather than compete. */
+.map__cities.is-quiet { opacity:.45 }
+.map__provLabels text { font-family:var(--font-display); letter-spacing:.04em }
+
+/* ---- the people ---- */
+/* One dot, one resident. Constant on SCREEN at every zoom (r is set as k/z in
+   the component) because a dot means a person and a person is not bigger when
+   you lean in. The ring is the land colour, so adjacent dots in one postcode
+   read as separate marks rather than as a blob. */
+.map__dots circle { fill:var(--map-dot); fill-opacity:.96;
+  stroke:var(--map-dot-ring); pointer-events:none }
+.map__dot.is-on { fill:var(--map-dot-on); fill-opacity:1 }
+.map__dot.is-dim { fill-opacity:.24; stroke-opacity:.3 }
+/* An area the profile withholds still occupies its slot: an empty dashed ring
+   where the dots would have been, so the absence is visible rather than
+   silent. Under `research` there are none of these. */
+.map__held circle { fill:none; stroke:var(--suppressed-ink); opacity:.65 }
+
+/* ---- postcode areas ---- */
+.map__areaRings circle { fill:none; stroke:var(--map-dot-on); opacity:.8 }
+.map__areaHit { fill:transparent; cursor:pointer }
+.map__areaHit.is-static { cursor:default }
+.map__areaHit:hover { fill:var(--map-dot-on); fill-opacity:.16 }
+/* The hit target is a tabbable SVG shape, and the UA sheet rings those under
+   `:focus`, not `:focus-visible` — so a plain MOUSE click, which matches
+   neither the app's focus token nor any rule we own, painted the browser's own
+   `outline: auto 5px` in near-black over the cluster it had just selected: 260
+   black pixels covering a third of that selection's teal ink at 1x. Suppressing
+   it here rather than globally keeps the token ring everywhere it belongs.
+
+   An outline is a box round the bbox in any case, which is the wrong shape for
+   a ring of dots — the keyboard path drew the token ring and still overprinted
+   the cluster. So both paths get the same answer: no outline at all, and the
+   sibling circle the component draws in viewBox units outside the selection
+   ring, which encircles the cluster instead of covering it. */
+.map__areaHit:focus { outline:none }
+.map__areaFocus { fill:none; stroke:var(--focus); pointer-events:none; opacity:0 }
+.map__areaHit:focus-visible + .map__areaFocus { opacity:1 }
+.map__areaLabel { text-anchor:middle; fill:var(--text-primary);
+  font-family:var(--font-display); pointer-events:none; paint-order:stroke;
+  stroke:var(--map-land); stroke-width:2.6px; stroke-linejoin:round }
+.map__areaLabel.is-on { fill:var(--map-dot-on); font-weight:600 }
+
+/* ---- furniture ----
+   Three separate things in three separate places. They used to be drawn into
+   one 300x30 strip at the bottom left and overprinted each other in every
+   screenshot: the scale bar ran under the north arrow which ran under the
+   "Scroll to zoom" hint. A plate that borrows a surveyor's vernacular cannot
+   ship an illegible scale bar. North is top left, the scale is bottom left on
+   its own plate, and the hint is a DOM caption below the drawing. */
+.map__north path { fill:var(--text-secondary); opacity:.8 }
+.map__north text { text-anchor:middle; fill:var(--text-secondary);
+  font-family:var(--font-display); opacity:.8 }
+.map__scalePlate { fill:var(--map-plate); fill-opacity:.82;
+  stroke:var(--border); stroke-width:.6 }
+.map__scaleG line { stroke:var(--text-secondary) }
+.map__scaleG text { fill:var(--text-secondary); font-family:var(--font-num);
+  text-anchor:middle }
+.map__zoomRead { position:absolute; top:0.62rem; right:2.7rem; font-size:10.5px;
+  color:var(--text-muted); pointer-events:none }
+
+.map__caption { grid-column:1 / -1; order:9; display:flex; gap:1rem;
+  align-items:flex-start; justify-content:space-between; margin:0.5rem 0 0;
+  padding-top:0.55rem; border-top:1px solid var(--border);
+  font-size:11px; color:var(--text-muted) }
+.map__census { flex:none; text-align:right; color:var(--text-secondary);
+  font-size:12.5px; line-height:1.2 }
+.map__census small { display:block; font-family:var(--font); font-size:10.5px;
+  color:var(--text-muted) }
+.map__suppressed { display:flex; gap:0.45rem; align-items:center; margin:0.8rem 0 0;
+  padding-top:0.7rem; border-top:1px solid var(--border);
+  font-size:var(--step--1); color:var(--text-muted) }
+
+/* ---- selection ---- */
+.map__sel { border:1px solid var(--ochre); border-radius:var(--radius-sm);
+  background:color-mix(in oklab, var(--ochre) 9%, var(--surface-1));
+  padding:0.55rem 0.65rem }
+.map__selHead { display:flex; justify-content:space-between; align-items:baseline;
+  gap:0.5rem; font-family:var(--font-display); font-size:12px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--text-secondary) }
+.map__selClear { font:inherit; font-size:11px; text-transform:none;
+  letter-spacing:0; background:none; border:0; padding:0; cursor:pointer;
+  color:var(--action); text-decoration:underline }
+.map__chips { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.45rem }
+.map__chip { display:inline-flex; align-items:center; gap:0.35rem; font:inherit;
+  font-size:11px; font-family:var(--font-num); cursor:pointer;
+  background:var(--surface-2); color:var(--text-primary);
+  border:1px solid var(--border-strong); border-radius:3px;
+  padding:0.1rem 0.35rem }
+.map__chip:hover { border-color:var(--ochre); background:var(--surface-sunken) }
+.map__chip--area { border-color:color-mix(in oklab, var(--map-dot-on) 55%, var(--border)) }
+.map__selNote { margin:0.45rem 0 0; font-size:11px; color:var(--text-muted) }
+
+/* ---- the area picker ----
+   The list an association reads off its own stock spreadsheet. The map is the
+   faster way in for someone who knows the ground; this is the reliable way in
+   for someone who knows only postcodes. */
+.map__picker { border:1px solid var(--border); border-radius:var(--radius-sm);
+  background:var(--surface-2); padding:0.55rem 0.6rem }
+.map__pickerHead { display:flex; justify-content:space-between; align-items:baseline;
+  font-family:var(--font-display); font-size:12px; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--text-secondary) }
+.map__pickerHead .num { font-size:11px; color:var(--text-muted) }
+.map__search { width:100%; margin:0.45rem 0 0.35rem; font:inherit; font-size:12px;
+  padding:0.25rem 0.45rem; border-radius:4px; border:1px solid var(--border);
+  background:var(--surface-1); color:var(--text-primary) }
+.map__places { list-style:none; margin:0; padding:0; display:grid; gap:1px;
+  max-height:216px; overflow-y:auto; scrollbar-width:thin }
+.map__placeItem { display:flex; align-items:center; gap:0.45rem; width:100%;
+  font:inherit; font-size:12px; text-align:left; cursor:pointer;
+  background:transparent; border:0; border-radius:3px; padding:0.2rem 0.3rem;
+  color:var(--text-primary) }
+.map__placeItem:hover { background:var(--surface-sunken) }
+.map__placeTick { width:11px; height:11px; flex:none; border-radius:2px;
+  border:1px solid var(--border-strong); background:var(--surface-1) }
+.map__placeItem.is-on .map__placeTick { background:var(--map-dot-on);
+  border-color:var(--map-dot-on) }
+.map__placeItem.is-on { background:color-mix(in oklab, var(--map-dot-on) 12%, transparent) }
+.map__placeName { flex:1; line-height:1.15 }
+.map__placeName small { display:block; font-size:10px; color:var(--text-muted) }
+.map__placeN { color:var(--text-secondary); font-size:11.5px }
+.map__placesNone { font-size:11px; color:var(--text-muted); padding:0.3rem }
+
+/* The key's dot swatch has to be the dot, not a hole in the page. */
+.map__keyDot { background:var(--map-dot); border-color:var(--map-dot-ring) }
+
+/* Four columns of content in three tracks: the caption spans them all, so the
+   grid needs rows rather than a single implicit one. */
+.map { grid-auto-flow:row }
+.map--compact .map__caption { font-size:10px }
+
+/* ---- the plate gets the room ----
+   The drawing was 347px wide inside a 402px track while the two text columns
+   beside it took 640px between them: the centrepiece was the smallest thing in
+   the card. The viewBox is 400x611, so height is what binds — at 760px tall the
+   drawing renders 498px wide and the track is sized to match, which leaves a
+   letterbox of about twelve pixels a side. Those bars are painted sea, so the
+   stage reads as a rectangular plate rather than as a drawing with margins. */
+.map { grid-template-columns:minmax(360px,1fr) minmax(248px,0.5fr)
+                             minmax(215px,0.43fr) }
+@media (max-width:1080px){ .map { grid-template-columns:1fr 1fr } }
+@media (max-width:760px){ .map { grid-template-columns:1fr } }
+.map__svg { max-height:760px; background:var(--map-sea);
+  border:1px solid var(--border); border-radius:4px }
+.map--compact .map__svg { max-height:320px }
+
+/* Denser rows: the picker is a list to scan, not a menu to admire. */
+.map__places { max-height:270px }
+.map__placeItem { padding:0.14rem 0.3rem; gap:0.4rem }
+.map__placeName small { font-size:9.5px; letter-spacing:.03em }
+
+/* The choropleth is absent, not empty. With no publishable region partition
+   every province would otherwise wear the "in study, none here" hatch, which
+   says something false. */
+.map__provinces.is-blank .map__prov:not(.has-data) { fill:none }
+
+/* Region totals sit UNDER the dots now, so the plate has to stay pale enough
+   for a dot to read on top of it. */
+.map__badge circle { fill:var(--map-plate); fill-opacity:.86;
+  stroke:var(--ochre); stroke-width:1 }
+.map__badge text { fill:var(--text-secondary) }
+.map__badge.is-on circle { fill:var(--ochre); fill-opacity:.95 }
+
+/* ---- strokes that must not magnify ----
+   Everything above sets stroke widths in viewBox units, which the zoom scales
+   with everything else. At 8x that made the coastline a nine-pixel band and
+   turned the halo behind a place name into a 26-pixel disc of land colour that
+   erased the dot underneath it. A coastline and a text halo are chrome: they
+   are the same weight at every scale, which is exactly what non-scaling-stroke
+   means. Rivers keep scaling, because a river genuinely is wider up close. */
+.map__land path, .map__provinces path, .map__context path,
+.map__cities text, .map__areaLabel, .map__grat line, .map__gratLabels text,
+.map__provSplit line {
+  vector-effect:non-scaling-stroke }
+.map__land path { stroke-width:1.1px }
+.map__provinces path { stroke-width:0.9px }
+/* Screen-constant like the outlines it sits between, dash included: a dash
+   that magnified would read as a different line at every zoom. */
+.map__provSplit line { stroke-width:1px; stroke-dasharray:3.4 2.8 }
+.map__prov.has-data:hover, .map__prov.has-data:focus-visible { stroke-width:2px }
+.map__prov.is-on { stroke-width:2.4px }
+.map__provinces.is-receded .map__prov { stroke-width:0.7px }
+.map__context path { stroke-width:0.7px }
+/* Halos let a little of the choropleth through, so a name reads as a name and
+   not as a small opaque box parked on the tint. */
+.map__cities text { stroke-width:2.4px; stroke-opacity:.82 }
+.map__areaLabel { stroke-width:2.8px; stroke-opacity:.85 }
+.map__gratLabels text { stroke-width:2.4px; stroke-opacity:.85 }
+.map__grat line { stroke-width:0.7px }
+
+/* Orientation at close range comes almost entirely from the graticule and the
+   place names, so the cities cannot fade to nothing. */
+.map__cities.is-quiet { opacity:.62 }
+/* A dimmed dot is still a person. At .24 the unselected cohort disappeared and
+   the plate read as though the study held two people. */
+.map__dot.is-dim { fill-opacity:.4; stroke-opacity:.5 }
+
+
+/* ═══════════════════════════ motion ═══════════════════════════
+   The whole of the portal's motion budget, in one place, so it can be read as
+   a set and kept small. Three rules govern it:
+
+   1. MOTION EARNS ITS PLACE BY EXPLAINING SOMETHING. A plate rising into view
+      says "this is a new object". A bar growing to a new width says "this
+      length changed, and by this much". A number travelling says "the figure
+      you were reading is not the figure you are reading now". Nothing here
+      moves to be lively.
+   2. IT IS SHORT AND IT DECELERATES. 140ms for a control, 380ms for a plate,
+      460ms for a mark changing length — all on a curve that arrives rather
+      than stops. The one long duration is the sign-in field's fade, which is
+      ambient rather than a response to an action. Anything the reader has to
+      wait for has failed.
+   3. IT IS OPTIONAL. Every rule below lives inside
+      `prefers-reduced-motion:no-preference`, so the reduced case is not a
+      degraded version of the page — it is the same page with the transitions
+      never declared, and the recompute dimming never applied. tokens.css also
+      clamps durations globally as a backstop for anything added later that
+      forgets.
+
+   Plates move with `opacity` and `transform`. Bars are the deliberate
+   exception and animate `width`: the bar's LENGTH is the datum, and scaleX
+   would distort the rounded cap that marks its end. Map marks animate their
+   paint, because on the map it is the colour that carries the change. */
+
+/* One entrance, used by every plate. Small travel: 8px is enough to read as
+   arrival and short enough that a dozen plates do not look like a slot
+   machine. */
+@keyframes mh-rise {
+  from { opacity: 0; transform: translateY(8px) }
+  to   { opacity: 1; transform: none }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+
+  /* ---- plates arrive, in reading order ---------------------------------
+     Staggered by position rather than by a JS index: these are CSS grids whose
+     children are already in the order the eye takes them, and nth-child costs
+     the components nothing. `backwards` holds the from-state during the delay,
+     without which every plate flashes at full opacity before its turn.
+
+     This runs on MOUNT only. The dashboard keeps its plates mounted across a
+     filter change (keepPreviousData), so re-selecting an area does not replay
+     the entrance — the numbers and bars carry that change instead. */
+  .kpis > *, .grid6 > *, .needgrid > *, .pcards > *, .dash > .card {
+    animation: mh-rise 380ms cubic-bezier(.22,.61,.36,1) backwards }
+  .kpis > *:nth-child(2), .grid6 > *:nth-child(2),
+  .needgrid > *:nth-child(2), .pcards > *:nth-child(2) { animation-delay: 45ms }
+  .kpis > *:nth-child(3), .grid6 > *:nth-child(3),
+  .needgrid > *:nth-child(3), .pcards > *:nth-child(3) { animation-delay: 90ms }
+  .kpis > *:nth-child(4), .grid6 > *:nth-child(4),
+  .needgrid > *:nth-child(4), .pcards > *:nth-child(4) { animation-delay: 135ms }
+  .kpis > *:nth-child(5), .grid6 > *:nth-child(5),
+  .needgrid > *:nth-child(5), .pcards > *:nth-child(5) { animation-delay: 180ms }
+  .kpis > *:nth-child(n+6), .grid6 > *:nth-child(n+6),
+  .needgrid > *:nth-child(n+6), .pcards > *:nth-child(n+6) { animation-delay: 225ms }
+
+  /* ---- marks travel to their new length ------------------------------- */
+  .bars__fill, .funnel__fill, .needcard__bar, .areaneeds__bar,
+  .valence__fill, .srbar > div, .score__fill {
+    transition: width 460ms cubic-bezier(.22,.61,.36,1) }
+
+  /* The map's marks. Selecting an area re-tints the choropleth, re-weights a
+     dozen dots and dims the rest; without this the plate cuts between two
+     drawings and the eye has to diff them. */
+  .map__prov, .map__dot, .map__badge circle, .map__badge text,
+  .map__areaLabel, .map__areaRings circle {
+    transition: fill 260ms ease, fill-opacity 260ms ease,
+                stroke 260ms ease, opacity 260ms ease }
+
+  /* ---- hover: the plate acknowledges the pointer ----------------------
+     A 1px lift and a firmer border, nothing more. These are documents, not
+     buttons, and a card that jumps under the cursor competes with the figure
+     printed on it. */
+  .panel, .needcard, .pcard, .advice__item {
+    transition: transform 180ms cubic-bezier(.22,.61,.36,1),
+                border-color 180ms ease, box-shadow 180ms ease }
+  .panel:hover, .needcard:hover, .pcard:hover, .advice__item:hover {
+    transform: translateY(-1px); border-color: var(--border-strong) }
+
+  /* Controls answer faster than plates do, because they are the thing being
+     operated rather than the thing being read. */
+  .btn, .select, .chipfilter, .map__legendItem, .map__placeItem,
+  .map__chip, .map__zoom button, .shell__link {
+    transition: background-color 140ms ease, border-color 140ms ease,
+                color 140ms ease, filter 140ms ease }
+
+  /* ---- the page recomputing ------------------------------------------
+     Set while any of the three page queries is in flight. The plates hold
+     their previous figures — that is what keepPreviousData buys — so they
+     recede rather than blank, which is the honest reading: still true a moment
+     ago, not true right now. */
+  /* The 150ms DELAY is the fix, not a tweak. Against a local API most
+     recomputes finish in well under the 160ms this fade takes, so the class
+     arrived and left mid-transition and the plates twitched — a flicker reads
+     as a glitch, where the intent was to show the page thinking. Delayed, a
+     fast recompute produces no visible change at all, and only one slow enough
+     to be worth explaining ever dims. The restore has no delay: coming back
+     must be immediate whenever it happens. */
+  .dash.is-recomputing .kpis, .dash.is-recomputing .grid6,
+  .dash.is-recomputing .needgrid, .dash.is-recomputing .pcards,
+  .dash.is-recomputing .map__aside {
+    opacity: .55; transition: opacity 160ms ease 150ms }
+  .dash .kpis, .dash .grid6, .dash .needgrid, .dash .pcards, .dash .map__aside {
+    transition: opacity 300ms ease }
+
+  /* ---- the sign-in field ---------------------------------------------
+     The hero is drawn only once the cohort size has been fetched, so it
+     necessarily appears after the copy beside it. A slow fade makes that a
+     composition rather than a pop-in, and it is the same beat as the first
+     gathering, which begins a quarter of the way into the cycle. */
+  .hf { animation: mh-fade 1100ms ease both }
+  .auth__legend { animation: mh-fade 700ms ease 200ms both }
+}
+
+@keyframes mh-fade { from { opacity: 0 } to { opacity: 1 } }
+
+/* The two figures that stopped being <div>s when they became travelling
+   counts. `.num` is inline by nature; these are the plate's headline. */
+.kpi__value, .pcard__n { display: block }
+
+
+/* Detected-but-not-blocked sits under the hero, visually subordinate to it and
+   clearly separate. It is not a lesser kind of block; it is a different claim,
+   and the card must not let the two blur into one number again. */
+.safety__detected { display:flex; gap:0.5rem; align-items:flex-start;
+  margin:0.75rem 0 0; padding-top:0.7rem; border-top:1px solid var(--border);
+  font-size:0.8rem; line-height:1.5; color:var(--text-secondary) }
+.safety__detected strong { font-family:var(--font-num); color:var(--text-primary) }

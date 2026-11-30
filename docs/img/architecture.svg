@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b75"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f7a4f"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2c5f8a"/></marker>
+  </defs>
+  <rect width="1200" height="780" rx="18" fill="#ffffff"/>
+  <text x="600" y="54" text-anchor="middle" font-size="30" font-weight="700" fill="#14232f">Architecture at a glance</text>
+  <text x="600" y="84" text-anchor="middle" font-size="16" fill="#5b6b75">One Docker Compose project on a university server. No public port is open: all web traffic arrives through an outbound tunnel.</text>
+
+  <!-- people -->
+  <rect x="40" y="150" width="170" height="96" rx="14" fill="#e3f1e8" stroke="#2f7a4f" stroke-width="2"/>
+  <text x="125" y="186" text-anchor="middle" font-size="17" font-weight="700" fill="#2f7a4f">Resident</text>
+  <text x="125" y="210" text-anchor="middle" font-size="13" fill="#14232f">Telegram app</text>
+  <text x="125" y="230" text-anchor="middle" font-size="13" fill="#14232f">text, voice, photo</text>
+  <rect x="40" y="430" width="170" height="96" rx="14" fill="#e3edf6" stroke="#2c5f8a" stroke-width="2"/>
+  <text x="125" y="466" text-anchor="middle" font-size="17" font-weight="700" fill="#2c5f8a">Association staff</text>
+  <text x="125" y="490" text-anchor="middle" font-size="13" fill="#14232f">web browser</text>
+  <text x="125" y="510" text-anchor="middle" font-size="13" fill="#14232f">maihometools.com</text>
+
+  <!-- edge -->
+  <rect x="250" y="150" width="150" height="376" rx="14" fill="#f4f7f7" stroke="#9aa9b0"/>
+  <text x="325" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#14232f">Edge</text>
+  <rect x="266" y="200" width="118" height="60" rx="10" fill="#ffffff" stroke="#9aa9b0"/>
+  <text x="325" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#14232f">Telegram</text>
+  <text x="325" y="244" text-anchor="middle" font-size="12" fill="#3a4a53">Bot API, webhook</text>
+  <rect x="266" y="280" width="118" height="128" rx="10" fill="#ffffff" stroke="#9aa9b0"/>
+  <text x="325" y="306" text-anchor="middle" font-size="13" font-weight="700" fill="#14232f">Cloudflare</text>
+  <text x="325" y="326" text-anchor="middle" font-size="12" fill="#3a4a53">DNS and TLS</text>
+  <text x="325" y="344" text-anchor="middle" font-size="12" fill="#3a4a53">HTTPS only</text>
+  <text x="325" y="362" text-anchor="middle" font-size="12" fill="#3a4a53">AI bots blocked</text>
+  <text x="325" y="390" text-anchor="middle" font-size="12" fill="#3a4a53">two hostnames</text>
+  <path d="M212,198 L262,224" stroke="#2f7a4f" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+  <path d="M325,262 L325,276" stroke="#5b6b75" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+  <path d="M212,478 C240,478 240,370 262,370" stroke="#2c5f8a" stroke-width="2.5" fill="none" marker-end="url(#b)"/>
+
+  <!-- server -->
+  <rect x="440" y="120" width="720" height="450" rx="16" fill="#fbfcfc" stroke="#0f6e74" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="460" y="148" font-size="13" font-weight="700" letter-spacing="1.5" fill="#0f6e74">UNIVERSITY SERVER · DOCKER COMPOSE</text>
+  <rect x="460" y="168" width="130" height="70" rx="10" fill="#e1f0f0" stroke="#0f6e74"/>
+  <text x="525" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#0f6e74">cloudflared</text>
+  <text x="525" y="216" text-anchor="middle" font-size="12" fill="#14232f">outbound tunnel</text>
+  <path d="M402,330 C430,330 430,206 456,206" stroke="#5b6b75" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+  <rect x="460" y="268" width="130" height="70" rx="10" fill="#e1f0f0" stroke="#0f6e74"/>
+  <text x="525" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#0f6e74">proxy</text>
+  <text x="525" y="316" text-anchor="middle" font-size="12" fill="#14232f">nginx, routes by host</text>
+  <path d="M525,240 L525,264" stroke="#5b6b75" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+
+  <!-- bot side -->
+  <text x="630" y="178" font-size="12" font-weight="700" letter-spacing="1" fill="#2f7a4f">CONVERSATION SIDE</text>
+  <rect x="630" y="190" width="200" height="86" rx="10" fill="#e3f1e8" stroke="#2f7a4f"/>
+  <text x="730" y="216" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7a4f">n8n</text>
+  <text x="730" y="236" text-anchor="middle" font-size="12" fill="#14232f">conversation engine,</text>
+  <text x="730" y="254" text-anchor="middle" font-size="12" fill="#14232f">148-node workflow, AI agent</text>
+  <rect x="850" y="190" width="140" height="86" rx="10" fill="#e3f1e8" stroke="#2f7a4f"/>
+  <text x="920" y="216" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7a4f">rails</text>
+  <text x="920" y="236" text-anchor="middle" font-size="12" fill="#14232f">local guardrail</text>
+  <text x="920" y="254" text-anchor="middle" font-size="12" fill="#14232f">NeMo, no cloud</text>
+  <rect x="1010" y="190" width="130" height="86" rx="10" fill="#e3f1e8" stroke="#2f7a4f"/>
+  <text x="1075" y="216" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7a4f">postgres</text>
+  <text x="1075" y="236" text-anchor="middle" font-size="12" fill="#14232f">resident data,</text>
+  <text x="1075" y="254" text-anchor="middle" font-size="12" fill="#14232f">pseudonymised</text>
+  <path d="M594,290 C612,290 612,232 626,232" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M832,233 L846,233" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M790,278 Q915,302 1036,280" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <!-- etl / jobs -->
+  <rect x="850" y="298" width="290" height="60" rx="10" fill="#f4f7f7" stroke="#9aa9b0"/>
+  <text x="995" y="322" text-anchor="middle" font-size="14" font-weight="700" fill="#14232f">etl  ·  jobs  ·  host watchdog</text>
+  <text x="995" y="342" text-anchor="middle" font-size="12" fill="#3a4a53">aggregation, encrypted backups, erasure, health</text>
+  <path d="M1075,280 L1075,294" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M1075,360 L1075,394" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="1066" y="384" text-anchor="end" font-size="11" fill="#5b6b75">aggregates only</text>
+
+  <!-- portal side -->
+  <text x="630" y="388" font-size="12" font-weight="700" letter-spacing="1" fill="#2c5f8a">PORTAL SIDE</text>
+  <rect x="630" y="400" width="200" height="86" rx="10" fill="#e3edf6" stroke="#2c5f8a"/>
+  <text x="730" y="426" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5f8a">web</text>
+  <text x="730" y="446" text-anchor="middle" font-size="12" fill="#14232f">React single-page app,</text>
+  <text x="730" y="464" text-anchor="middle" font-size="12" fill="#14232f">served by the proxy</text>
+  <rect x="850" y="400" width="140" height="86" rx="10" fill="#e3edf6" stroke="#2c5f8a"/>
+  <text x="920" y="426" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5f8a">portal-api</text>
+  <text x="920" y="446" text-anchor="middle" font-size="12" fill="#14232f">FastAPI, sign-in,</text>
+  <text x="920" y="464" text-anchor="middle" font-size="12" fill="#14232f">disclosure gate</text>
+  <rect x="1010" y="400" width="130" height="86" rx="10" fill="#e3edf6" stroke="#2c5f8a"/>
+  <text x="1075" y="426" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5f8a">portal-db</text>
+  <text x="1075" y="446" text-anchor="middle" font-size="12" fill="#14232f">aggregates and</text>
+  <text x="1075" y="464" text-anchor="middle" font-size="12" fill="#14232f">accounts</text>
+  <path d="M594,320 C612,320 612,440 626,440" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="525" y="358" text-anchor="middle" font-size="11" fill="#5b6b75">/webhook → n8n</text>
+  <text x="525" y="374" text-anchor="middle" font-size="11" fill="#5b6b75">/ and /api → portal</text>
+  <path d="M832,443 L846,443" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M992,443 L1006,443" stroke="#5b6b75" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="460" y="520" font-size="12" fill="#3a4a53">Internal networks keep the two databases apart: the portal cannot reach resident data.</text>
+  <text x="460" y="540" font-size="12" fill="#3a4a53">Only n8n, portal-api and jobs may call out to the internet.</text>
+
+  <!-- external services -->
+  <text x="40" y="606" font-size="13" font-weight="700" letter-spacing="1.5" fill="#5b6b75">OUTBOUND SERVICES, CALLED BY THE SERVER</text>
+  <g font-size="13" fill="#14232f">
+    <rect x="40" y="620" width="270" height="68" rx="10" fill="#e1f0f0" stroke="#0f6e74"/>
+    <text x="56" y="646" font-weight="700" fill="#0f6e74">TU/e Portkey AI gateway</text>
+    <text x="56" y="668">OpenAI gpt-4o, EU data hosting</text>
+    <rect x="326" y="620" width="200" height="68" rx="10" fill="#f4f7f7" stroke="#9aa9b0"/>
+    <text x="342" y="646" font-weight="700">OpenAI</text>
+    <text x="342" y="668">voice to text, spoken replies</text>
+    <rect x="542" y="620" width="190" height="68" rx="10" fill="#f4f7f7" stroke="#9aa9b0"/>
+    <text x="558" y="646" font-weight="700">Open-Meteo</text>
+    <text x="558" y="668">local weather</text>
+    <rect x="748" y="620" width="190" height="68" rx="10" fill="#f4f7f7" stroke="#9aa9b0"/>
+    <text x="764" y="646" font-weight="700">ENTSO-E</text>
+    <text x="764" y="668">day-ahead prices</text>
+    <rect x="954" y="620" width="206" height="68" rx="10" fill="#f4f7f7" stroke="#9aa9b0"/>
+    <text x="970" y="646" font-weight="700">TU/e mail relay</text>
+    <text x="970" y="668">alerts and account mail</text>
+  </g>
+  <text x="40" y="726" font-size="13" fill="#3a4a53">Geocoding and weather lookups receive a 4-digit postcode area, never an address. AI services receive the profile, recent messages and</text>
+  <text x="40" y="746" font-size="13" fill="#3a4a53">the current input, without names or contact details. Every container, port and schedule is in the detailed diagram below.</text>
+</svg>

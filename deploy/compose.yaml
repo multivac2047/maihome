@@ -1,0 +1,331 @@
+# MAI-HOME platform, one Compose project.
+#
+#   cd deploy && cp .env.example .env   # fill in, chmod 600
+#   docker compose build && docker compose up -d
+#
+# Every persistent byte lives in a named volume (bottom of file). Nothing is
+# published on the host except loopback admin ports; the internet reaches the
+# stack only through cloudflared -> proxy.
+#
+# Container names carry ${STACK_PREFIX} so a rehearsal copy (STACK_PREFIX=
+# rehearsal, COMPOSE_PROJECT_NAME=maihome-rehearsal) can run beside production.
+
+name: ${COMPOSE_PROJECT_NAME:-maihome}
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "50m", max-file: "3" }
+
+x-python: &python
+  image: ${STACK_PREFIX:-maihome}/python:${IMAGE_TAG:-1}
+  build:
+    context: ..
+    dockerfile: deploy/python/Dockerfile
+  logging: *logging
+  restart: unless-stopped
+
+services:
+  # ---------------------------------------------------------------- data
+  postgres:
+    image: postgres:16.11@sha256:6e9bbed548cc1ca776dd4685cfea9efe60d58df91186ec6bad7328fd03b388a5
+    container_name: ${STACK_PREFIX:-maihome}-postgres
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      POSTGRES_DB: ${POSTGRES_DB}            # n8n's own database (maihome)
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [app]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy: { resources: { limits: { cpus: "2.0", memory: 2G } } }
+    logging: *logging
+
+  portal-db:
+    # Separate cluster and credentials by design (portal spec C8): the portal
+    # API holds no credential that reaches maihome_data.
+    image: postgres:16.11@sha256:6e9bbed548cc1ca776dd4685cfea9efe60d58df91186ec6bad7328fd03b388a5
+    container_name: ${STACK_PREFIX:-maihome}-portal-db
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      POSTGRES_DB: ${PORTAL_DB_NAME}
+      POSTGRES_USER: ${PORTAL_DB_SUPERUSER}
+      POSTGRES_PASSWORD: ${PORTAL_DB_SUPERPASS}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    volumes:
+      - portal_pgdata:/var/lib/postgresql/data
+      - ../portal/db:/db:ro
+    networks: [portal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PORTAL_DB_SUPERUSER} -d ${PORTAL_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy: { resources: { limits: { cpus: "1.0", memory: 1G } } }
+    logging: *logging
+
+  postgrest:
+    # Anonymous role api_user holds USAGE on public only (migrations/2026-08-06_revoke_api_user.sql),
+    # so this serves an empty API. Not routed by the proxy. Distroless image: no healthcheck binary.
+    image: postgrest/postgrest:v14.10@sha256:bca3f86f69d8ef7aa1e5ee65e66ce9a20c6c147be637517a7be8399e102901d1
+    container_name: ${STACK_PREFIX:-maihome}-postgrest
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://api_user:${API_USER_PASS}@postgres:5432/maihome_data
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: api_user
+    networks: [app]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+    logging: *logging
+
+  # ---------------------------------------------------------------- bot
+  rails:
+    <<: *python
+    container_name: ${STACK_PREFIX:-maihome}-rails
+    command: ["python", "-m", "uvicorn", "maihome_rails.main:app", "--host", "0.0.0.0",
+              "--port", "8099", "--workers", "1", "--log-level", "info", "--timeout-keep-alive", "5"]
+    environment:
+      TZ: ${TZ}
+      PYTHONPATH: /app/portal/apps/rails:/app/portal
+    networks: [app]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8099/rails/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    deploy: { resources: { limits: { cpus: "1.0", memory: 2G } } }
+
+  n8n:
+    image: n8nio/n8n:2.6.3@sha256:a9beb0dcaa547f0742a322f497af72127338d6ab8f3697b3be44f8ab737726f2
+    container_name: ${STACK_PREFIX:-maihome}-n8n
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      rails: { condition: service_healthy }
+    ports:
+      # Editor and API on loopback only; reach it with an SSH tunnel (see runbook).
+      - "127.0.0.1:${N8N_ADMIN_PORT:-5678}:5678"
+    environment:
+      TZ: ${TZ}
+      NODE_ENV: production
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      WEBHOOK_URL: https://${BOT_HOSTNAME}/
+      N8N_HOST: ${BOT_HOSTNAME}
+      N8N_PROTOCOL: https
+      N8N_API_ENABLED: "true"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      # Kept from the live compose file (decision of 2026-08-12, see its comment).
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Retention: 14 days, declared rather than inherited (DPIA). Same values as live.
+      EXECUTIONS_MODE: regular
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "10000"
+      EXECUTIONS_DATA_HARD_DELETE_BUFFER: "1"
+      EXECUTIONS_DATA_PRUNE_SOFT_DELETE_INTERVAL: "60"
+      EXECUTIONS_DATA_PRUNE_HARD_DELETE_INTERVAL: "15"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "true"
+      N8N_DEFAULT_BINARY_DATA_MODE: filesystem
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - n8n_binary:/home/node/.n8n/binaryData
+      - backups:/backups/db:ro
+    networks: [app, egress]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    deploy: { resources: { limits: { cpus: "2.0", memory: 2G } } }
+    logging: *logging
+
+  # ---------------------------------------------------------------- website
+  portal-api:
+    <<: *python
+    container_name: ${STACK_PREFIX:-maihome}-portal-api
+    depends_on:
+      portal-db: { condition: service_healthy }
+    command: ["python", "-m", "uvicorn", "maihome_api.main:app", "--host", "0.0.0.0",
+              "--port", "8088", "--log-level", "info"]
+    environment:
+      TZ: ${TZ}
+      PYTHONPATH: apps/api:.:etl
+      PORTAL_DB_HOST: portal-db
+      PORTAL_DB_PORT: "5432"
+      PORTAL_DB_NAME: ${PORTAL_DB_NAME}
+      PORTAL_API_PASS: ${PORTAL_API_PASS}
+      INVITE_PEPPER: ${INVITE_PEPPER}
+      PORTAL_DATA_MODE: ${PORTAL_DATA_MODE}
+      PORTAL_DISCLOSURE_PROFILE: ${PORTAL_DISCLOSURE_PROFILE}
+      PORTAL_PASSWORD_MIN_LENGTH: ${PORTAL_PASSWORD_MIN_LENGTH}
+      COOKIE_SECURE: ${COOKIE_SECURE}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS}
+      PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO}
+      MAIL_SUPPRESS_PREFIXES: ${MAIL_SUPPRESS_PREFIXES}
+    networks: [portal, egress]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/api/meta/auth-policy', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy: { resources: { limits: { cpus: "1.0", memory: 1G } } }
+
+  proxy:
+    image: ${STACK_PREFIX:-maihome}/proxy:${IMAGE_TAG:-1}
+    build:
+      context: ..
+      dockerfile: deploy/proxy/Dockerfile
+    container_name: ${STACK_PREFIX:-maihome}-proxy
+    restart: unless-stopped
+    depends_on:
+      n8n: { condition: service_healthy }
+      portal-api: { condition: service_healthy }
+    environment:
+      PORTAL_HOSTNAMES: ${PORTAL_HOSTNAMES}
+      BOT_HOSTNAME: ${BOT_HOSTNAME}
+    ports:
+      # Loopback only, for smoke tests from the host (curl -H 'Host: ...').
+      - "127.0.0.1:${PROXY_ADMIN_PORT:-8090}:8080"
+    networks: [app, portal, edge]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 256M } } }
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.7.3@sha256:e39ee8da81ad5e05d77f38d2f51c60ca51bf2a8450ac3abab50c17fdb91d91bf
+    container_name: ${STACK_PREFIX:-maihome}-cloudflared
+    restart: unless-stopped
+    depends_on:
+      proxy: { condition: service_healthy }
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN}
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+    networks: [edge]
+    # Started only when COMPOSE_PROFILES contains "tunnel" (.env). A rehearsal
+    # copy leaves it out, so it can never take traffic from the live tunnel.
+    profiles: ["tunnel"]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 256M } } }
+    logging: *logging
+
+  # ---------------------------------------------------------------- operations
+  jobs:
+    # Backups (02:00, 14:00), guardrail attack alerts (15 min), erasure drain
+    # (5 min), bi-weekly encrypted backup email. Runs the unchanged scripts/.
+    <<: *python
+    container_name: ${STACK_PREFIX:-maihome}-jobs
+    depends_on:
+      postgres: { condition: service_healthy }
+      portal-db: { condition: service_healthy }
+    entrypoint: ["/usr/bin/tini", "--", "/bin/sh", "/app/jobs/entrypoint.sh"]
+    environment:
+      TZ: ${TZ}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGUSER: ${POSTGRES_USER}
+      PORTAL_DB_SUPERPASS: ${PORTAL_DB_SUPERPASS}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO}
+      JOBS_DISABLED: ${JOBS_DISABLED:-0}
+    volumes:
+      - backups:/data/maihomestorage/maihome/backups/db
+      - logs:/data/maihomestorage/maihome/logs
+      - n8n_binary:/data/maihomestorage/maihome/volumes/n8n-binary
+      # Dataset exports (data/exports), per-user exports, and the pre-change
+      # snapshots that lived in backups/ outside backups/db on the SURF server.
+      - archive:/data/maihomestorage/maihome/archive
+    networks: [app, portal, egress]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+
+  etl:
+    # Portal aggregate refresh, run by hand: docker compose run --rm etl
+    <<: *python
+    container_name: ${STACK_PREFIX:-maihome}-etl
+    restart: "no"
+    profiles: ["tools"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      portal-db: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c", "umask 077; env | grep -E '^(PORTAL_|INVITE_PEPPER=|TZ=)' > /app/portal/.env.portal; exec \"$$@\"", "--"]
+    command: ["python", "etl/maihome_etl/cli.py", "refresh", "--trigger", "manual"]
+    environment:
+      TZ: ${TZ}
+      PYTHONPATH: apps/api:.:etl
+      PORTAL_DB_HOST: portal-db
+      PORTAL_DB_PORT: "5432"
+      PORTAL_DB_NAME: ${PORTAL_DB_NAME}
+      PORTAL_LOADER_PASS: ${PORTAL_LOADER_PASS}
+      PORTAL_DATA_MODE: ${PORTAL_DATA_MODE}
+      PORTAL_DISCLOSURE_PROFILE: ${PORTAL_DISCLOSURE_PROFILE}
+      INVITE_PEPPER: ${INVITE_PEPPER}
+      SOURCE_DB_HOST: postgres
+      SOURCE_DB_PORT: "5432"
+      SOURCE_DB_USER: ${POSTGRES_USER}
+      SOURCE_DB_PASS: ${POSTGRES_PASSWORD}
+    volumes:
+      # The ETL regenerates the portal map file in the project folder, exactly as
+      # `make etl` does on the SURF server. Publish it with: docker compose up -d --build proxy
+      - ../portal/apps/web/src/map:/app/portal/apps/web/src/map
+    networks: [app, portal]
+
+  adminer:
+    image: adminer:4.8.1@sha256:34d37131366c5aa84e1693dbed48593ed6f95fb450b576c1a7a59d3a9c9e8802
+    container_name: ${STACK_PREFIX:-maihome}-adminer
+    restart: unless-stopped
+    profiles: ["admin"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [app]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+    logging: *logging
+
+networks:
+  app:      { internal: true }   # postgres, postgrest, rails, n8n, jobs, etl, proxy
+  portal:   { internal: true }   # portal-db, portal-api, jobs, etl, proxy
+  # Not internal: cloudflared dials out to Cloudflare from here, and Docker only
+  # publishes a port (the proxy's loopback smoke-test port) for a container
+  # that has at least one non-internal network.
+  edge: {}                       # proxy <-> cloudflared
+  egress: {}                     # outbound internet: n8n, portal-api, jobs
+
+volumes:
+  pgdata:
+  portal_pgdata:
+  n8n_data:
+  n8n_binary:
+  backups:
+  logs:
+  archive:

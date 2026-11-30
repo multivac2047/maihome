@@ -1,0 +1,6 @@
+# Build context is the repo root; send only the web app and the proxy config.
+*
+!portal/apps/web/
+portal/apps/web/node_modules/
+portal/apps/web/dist/
+!deploy/proxy/default.conf.template

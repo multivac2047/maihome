@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b75"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="18" fill="#ffffff"/>
+  <text x="600" y="54" text-anchor="middle" font-size="30" font-weight="700" fill="#14232f">The knowledge base behind every answer</text>
+  <text x="600" y="84" text-anchor="middle" font-size="16" fill="#5b6b75">Experts set the structure, a language model drafted within it, and people decided what stays.</text>
+
+  <!-- nested structure -->
+  <text x="60" y="130" font-size="14" font-weight="700" letter-spacing="1.5" fill="#0f6e74">A NESTED STRUCTURE, DEFINED BY DOMAIN EXPERTS</text>
+  <rect x="60" y="236" width="118" height="80" rx="12" fill="#1e3a5f"/>
+  <text x="119" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Home and</text>
+  <text x="119" y="292" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">occupant</text>
+  <g font-size="12" font-weight="700" letter-spacing="1" fill="#5b6b75">
+    <text x="214" y="160">LOCATION / SYSTEM</text>
+    <text x="414" y="160">CHALLENGE</text>
+    <text x="574" y="160">SUB-CHALLENGE</text>
+  </g>
+  <g font-size="13" fill="#14232f">
+    <g>
+      <rect x="214" y="172" width="176" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="302" y="194" text-anchor="middle">Kitchen</text>
+      <rect x="414" y="172" width="140" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="484" y="194" text-anchor="middle">Water use</text>
+      <rect x="574" y="172" width="168" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="658" y="194" text-anchor="middle">Dishwashing</text>
+    </g>
+    <g>
+      <rect x="214" y="216" width="176" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="302" y="238" text-anchor="middle">Bathroom</text>
+      <rect x="414" y="216" width="140" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="484" y="238" text-anchor="middle">Humidity</text>
+      <rect x="574" y="216" width="168" height="34" rx="8" fill="#e3f1e8" stroke="#2f7a4f"/><text x="658" y="238" text-anchor="middle">Mould prevention</text>
+    </g>
+    <g>
+      <rect x="214" y="260" width="176" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="302" y="282" text-anchor="middle">Balanced ventilation</text>
+      <rect x="414" y="260" width="140" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="484" y="282" text-anchor="middle">Air exchange</text>
+      <rect x="574" y="260" width="168" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="658" y="282" text-anchor="middle">Low air flow in rooms</text>
+    </g>
+    <g>
+      <rect x="214" y="304" width="176" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="302" y="326" text-anchor="middle">Heat pump</text>
+      <rect x="414" y="304" width="140" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="484" y="326" text-anchor="middle">Heating</text>
+      <rect x="574" y="304" width="168" height="34" rx="8" fill="#e1f0f0" stroke="#0f6e74"/><text x="658" y="326" text-anchor="middle">Slow room warming</text>
+    </g>
+    <g>
+      <rect x="214" y="348" width="176" height="34" rx="8" fill="#e3edf6" stroke="#2c5f8a"/><text x="302" y="370" text-anchor="middle">Natural hazards</text>
+      <rect x="414" y="348" width="140" height="34" rx="8" fill="#e3edf6" stroke="#2c5f8a"/><text x="484" y="370" text-anchor="middle">Heatwaves</text>
+      <rect x="574" y="348" width="168" height="34" rx="8" fill="#e3edf6" stroke="#2c5f8a"/><text x="658" y="370" text-anchor="middle">Indoor overheating</text>
+    </g>
+  </g>
+  <g stroke="#9aa9b0" stroke-width="1.5" fill="none">
+    <path d="M178,276 C196,276 196,189 212,189"/><path d="M178,276 C196,276 196,233 212,233"/><path d="M178,276 L212,277"/>
+    <path d="M178,276 C196,276 196,321 212,321"/><path d="M178,276 C196,276 196,365 212,365"/>
+  </g>
+  <g fill="#9aa9b0"><circle cx="302" cy="400" r="3"/><circle cx="302" cy="412" r="3"/><circle cx="484" cy="400" r="3"/><circle cx="484" cy="412" r="3"/><circle cx="658" cy="400" r="3"/><circle cx="658" cy="412" r="3"/></g>
+  <g font-size="12" fill="#3a4a53">
+    <rect x="214" y="436" width="14" height="14" rx="3" fill="#e3f1e8" stroke="#2f7a4f"/><text x="234" y="448">rooms and spaces</text>
+    <rect x="370" y="436" width="14" height="14" rx="3" fill="#e1f0f0" stroke="#0f6e74"/><text x="390" y="448">heating, cooling, ventilation</text>
+    <rect x="574" y="436" width="14" height="14" rx="3" fill="#e3edf6" stroke="#2c5f8a"/><text x="594" y="448">hazards and emergencies</text>
+  </g>
+  <text x="214" y="486" font-size="14" fill="#14232f">The full structure ends in <tspan font-weight="700">577 situations</tspan>. For each one, GPT-4o mini</text>
+  <text x="214" y="508" font-size="14" fill="#14232f">drafted low-cost everyday measures until ten unique ones existed.</text>
+
+  <!-- validation funnel -->
+  <text x="800" y="130" font-size="14" font-weight="700" letter-spacing="1.5" fill="#2c5f8a">VALIDATION</text>
+  <rect x="800" y="146" width="340" height="74" rx="12" fill="#e3edf6" stroke="#2c5f8a"/>
+  <text x="970" y="178" text-anchor="middle" font-size="26" font-weight="700" fill="#2c5f8a">5,770</text>
+  <text x="970" y="204" text-anchor="middle" font-size="13" fill="#14232f">577 situations × 10 measures, generated</text>
+  <path d="M970,222 L970,248" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="800" y="254" width="340" height="116" rx="12" fill="#f4f7f7" stroke="#9aa9b0"/>
+  <text x="970" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="#14232f">Scored 1 to 10 on every record</text>
+  <text x="970" y="306" text-anchor="middle" font-size="13" fill="#3a4a53">feasibility: can a tenant actually do it?</text>
+  <text x="970" y="326" text-anchor="middle" font-size="13" fill="#3a4a53">usefulness: is it clear and worth giving?</text>
+  <text x="970" y="352" text-anchor="middle" font-size="13" fill="#3a4a53">2 domain experts, plus 3 AI judges</text>
+  <path d="M970,372 L970,398" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="800" y="404" width="340" height="104" rx="12" fill="#e3f1e8" stroke="#2f7a4f" stroke-width="2"/>
+  <text x="970" y="442" text-anchor="middle" font-size="30" font-weight="700" fill="#2f7a4f">5,405 validated</text>
+  <text x="970" y="468" text-anchor="middle" font-size="13" fill="#14232f">365 removed: combined expert score</text>
+  <text x="970" y="488" text-anchor="middle" font-size="13" fill="#14232f">of 3 or less on either dimension</text>
+
+  <!-- footer -->
+  <rect x="60" y="540" width="1080" height="72" rx="14" fill="#f4f7f7"/>
+  <text x="84" y="570" font-size="15" font-weight="700" fill="#14232f">The scores travel with every record.</text>
+  <text x="84" y="594" font-size="15" fill="#3a4a53">At runtime the assistant ranks what it finds by usefulness, then feasibility, so the clearest and most doable advice comes first.</text>
+</svg>

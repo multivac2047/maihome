@@ -1,0 +1,101 @@
+{
+  "app": {
+    "name": "MAI-Home",
+    "subtitle": "Portaal voor woningcorporaties"
+  },
+  "nav": {
+    "overview": "Overzicht",
+    "homes": "Woningen",
+    "health": "Gezondheid & comfort",
+    "concerns": "Zorgen",
+    "geography": "Gebieden",
+    "devices": "Systemen",
+    "about": "Methode",
+    "logout": "Afmelden",
+    "measures": "Maatregelen",
+    "insights": "Behoeften & kloof",
+    "voice": "Stem"
+  },
+  "theme": {
+    "light": "Licht",
+    "dark": "Donker",
+    "system": "Systeem",
+    "label": "Weergave"
+  },
+  "lang": {
+    "label": "Taal",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "state": {
+    "loading": "Laden…",
+    "suppressed": "Niet getoond",
+    "suppressedHelp": "Te weinig residenten om te tonen zonder iemand identificeerbaar te maken.",
+    "noData": "Niet gevraagd",
+    "noDataHelp": "Niemand in deze selectie heeft deze vraag beantwoord.",
+    "thin": "Weinig residenten",
+    "cohortSuppressed": "Deze selectie is te klein om over te rapporteren",
+    "cohortSuppressedHelp": "Kies een bredere selectie. Voor zulke kleine groepen wordt niets getoond, ook geen totalen.",
+    "error": "Er is iets misgegaan",
+    "allWithheld": "Hier kan niets worden getoond",
+    "nWithheld": "{{count}} andere optie niet getoond: minder dan {{k}} residenten",
+    "nWithheld_other": "{{count}} andere opties niet getoond: elk minder dan {{k}} residenten",
+    "nMore": "Toon nog {{count}} optie",
+    "nMore_other": "Toon nog {{count}} opties",
+    "showFewer": "Toon minder",
+    "allZeroHelp": "Niemand in deze selectie noemde hiervan iets. Elke optie is nul — een meting, geen achtergehouden cijfer.",
+    "deviceThin": "{{systems}} systemen genoemd door {{people}} mensen, maar de grootste groep is {{largest}}, onder de drempel van {{k}}.",
+    "deviceThinHint": "Wordt getoond zodra één systeem {{k}} residenten bereikt.",
+    "cohortEmpty": "Geen bewoners voldoen aan deze selectie",
+    "cohortEmptyHelp": "De filters die u hebt gecombineerd overlappen niet, dus er is niemand die aan alle tegelijk voldoet. Verwijder er een; de rest blijft staan."
+  },
+  "figure": {
+    "residents": "{{count}} residenten",
+    "approx": "ongeveer {{n}}",
+    "range": "werkelijke waarde {{low}}–{{high}}",
+    "table": "Toon als tabel",
+    "chart": "Toon als grafiek",
+    "of": "van",
+    "ci": "95% betrouwbaarheid: {{low}}–{{high}}%"
+  },
+  "timeline": {
+    "tipSub": "bewoners die tot deze datum meededen",
+    "a11y": "Doorlopende deelname van {{first}} tot {{last}}, oplopend tot {{total}} bewoners",
+    "a11yRounded": "Doorlopende deelname van {{first}} tot {{last}}, oplopend tot ongeveer {{total}} bewoners"
+  },
+  "demo": {
+    "title": "Demonstratiegegevens",
+    "body": "Dit portaal is nog niet goedgekeurd om echte deelnemersgegevens te tonen. Cijfers zijn alleen ter demonstratie."
+  },
+  "privacy": {
+    "rounded": "Aantallen zijn afgerond op {{base}}.",
+    "withheld": "Groepen kleiner dan {{k}} worden niet getoond.",
+    "whyTitle": "Waarom sommige cijfers verborgen zijn"
+  },
+  "measures": {
+    "title": "Wat er gedaan kan worden",
+    "search": "Zoek in suggesties",
+    "scenario": "Onderwerp",
+    "situation": "Ruimte of apparaat",
+    "all": "Alle",
+    "showing": "{{shown}} van {{total}} getoond",
+    "more": "Toon meer",
+    "feasibility": "Haalbaarheid",
+    "usefulness": "Nut",
+    "intro": "Referentiesuggesties uit de MAI-Home adviesbibliotheek. Deze komen niet van deelnemers, dus hier wordt niets verborgen.",
+    "englishOnly": "De suggesties zelf staan in het Engels: de bibliotheek is in het Engels opgesteld en gevalideerd. Onderwerpen, ruimtes en apparaten staan wel in het Nederlands."
+  },
+  "partners": {
+    "housing": "Woningcorporaties",
+    "partners": "Onderzoeks- en uitvoeringspartners",
+    "funder": "Mede mogelijk gemaakt door",
+    "developedBy": "Ontwikkeld door",
+    "role": "Eng.D-kandidaat aan de Technische Universiteit Eindhoven",
+    "institution": "Ontwikkeld aan"
+  },
+  "landing": {
+    "eyebrow": "MAI-HOME · WERKPAKKET 6",
+    "title": "Zie wat bewoners nodig hebben in hun woning, zonder te zien wie zij zijn.",
+    "body": "Bewoners in België en Nederland beschreven hun woning in hun eigen woorden. Dit portaal toont wat groepen bewoners zeggen, nooit één huishouden."
+  }
+}

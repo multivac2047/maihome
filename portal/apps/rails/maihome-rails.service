@@ -1,0 +1,108 @@
+# systemd USER unit for the guardrails decision service.
+#
+# Install (no sudo — psafaee already has Linger=yes, so a user unit survives
+# logout and starts at boot):
+#
+#   mkdir -p ~/.config/systemd/user
+#   ln -sf /data/maihomestorage/maihome/portal/apps/rails/maihome-rails.service \
+#          ~/.config/systemd/user/maihome-rails.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now maihome-rails
+#   systemctl --user status maihome-rails
+#   journalctl --user -u maihome-rails -f
+#
+# WHY A UNIT AND NOT compose/docker-compose.yml. Three reasons, in order of
+# weight:
+#
+#  1. That file runs the live Telegram bot. docker-compose.portal.yml was
+#     deliberately kept out of it — "It must be impossible to disturb the live
+#     Telegram bot by starting or stopping it" — and the same argument applies
+#     here with more force, because this service is on the resident path. A
+#     `docker compose up -d` to restart the rails would also reconcile
+#     postgres, n8n and postgrest.
+#  2. There is no image. nemoguardrails pulls onnxruntime and fastembed, and
+#     the 328MB embedding model would have to be baked into the layer or
+#     downloaded at container start. The venv on this box already has all of
+#     it, warm, offline.
+#  3. A user unit gives restart-on-failure, boot start and journald logs.
+#     nohup gives only "survives the shell", and loses the process on reboot.
+
+[Unit]
+Description=MAI-Home NeMo Guardrails decision service
+Documentation=file:///data/maihomestorage/maihome/portal/docs/RAILS_SERVICE.md
+After=network-online.target
+
+# The bind address below is a docker bridge address, so at boot this unit can
+# be ready before dockerd has created the bridge. A user unit cannot order
+# itself After= a system unit, so the recovery is Restart=always plus an
+# ExecStartPre that fails cheaply while the bridge is missing. That can mean a
+# dozen restarts in the first half-minute of a boot, and systemd's default
+# limiter (5 starts / 10s) would give up permanently in the middle of it.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/data/maihomestorage/maihome/portal
+
+# tests/guardrails/conftest.py holds the decide/reply contract the service
+# reuses, so the repo root has to be importable alongside the app package.
+Environment=PYTHONPATH=/data/maihomestorage/maihome/portal/apps/rails:/data/maihomestorage/maihome/portal
+Environment=PYTHONUNBUFFERED=1
+
+# fastembed defaults its cache to `fastembed_cache` in the system temp dir, and
+# /usr/lib/tmpfiles.d/tmp.conf on this host declares `D /tmp` — the D type
+# empties the directory on every boot. Left at the default, the first cold
+# start after a reboot needs a 328MB HuggingFace download, and this service
+# builds its index at startup, so no network at boot means no rails at all.
+# portal/var/ is gitignored, so the cache lives there instead.
+Environment=FASTEMBED_CACHE_PATH=/data/maihomestorage/maihome/portal/var/fastembed
+
+# THE BIND ADDRESS. 172.18.0.1 is the gateway of the `compose_default` bridge
+# (host interface br-07c8ed069031), which is the network container maihome-n8n
+# sits on at 172.18.0.5. The container's own 127.0.0.1 is its own loopback, so
+# a loopback bind here is unreachable from n8n no matter what else is right.
+#
+# Not 0.0.0.0. Binding the one interface the caller is actually on keeps the
+# service off ens3 entirely, so its exposure does not depend on ufw staying
+# configured or on the SURFResearchCloud security group staying closed. ufw is
+# then the second layer rather than the only one.
+#
+# The cost of this choice: the rails now depend on the docker bridge existing.
+# That is the right coupling — the only caller is inside that bridge, so if the
+# bridge is gone n8n is gone too — but it does mean `docker compose down` on
+# the compose stack destroys the network and this unit will restart-loop until
+# it is back. If the subnet ever changes (docker picks a free /16 when it
+# recreates a network), this address and the ExecStartPre below both change.
+# Check with: docker network inspect compose_default -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}'
+Environment=RAILS_BIND=172.18.0.1
+Environment=RAILS_PORT=8099
+
+# Fail in 5ms rather than after a 2.4s index build when the bridge is not up
+# yet. uvicorn would also exit non-zero on a failed bind, but only after paying
+# the whole cold start first, on every retry. Address hardcoded, not
+# ${RAILS_BIND}: systemd's Exec parser does its own expansion and the quoting
+# rules between it and sh are a good way to ship a guard that silently passes.
+ExecStartPre=/bin/sh -c '/bin/ip -4 -o addr show | grep -q " inet 172.18.0.1/"'
+
+# One process. uvicorn --workers N would build N independent embedding indexes,
+# paying the 3.2s cold start and the model's memory N times for traffic that
+# has never exceeded a message at a time.
+ExecStart=/data/maihomestorage/maihome/portal/.venv/bin/python -m uvicorn \
+    maihome_rails.main:app --host ${RAILS_BIND} --port ${RAILS_PORT} --workers 1 \
+    --log-level info --timeout-keep-alive 5
+
+# always, not on-failure: a failed ExecStartPre is how this unit waits for the
+# docker bridge at boot, and that has to keep retrying. `systemctl stop` still
+# stops it — Restart= does not fight an explicit stop.
+Restart=always
+RestartSec=5
+
+# It reads one directory of Colang files and answers about text held in RAM.
+# Nothing it touches needs write access or a wider view of the filesystem.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+MemoryMax=2G
+
+[Install]
+WantedBy=default.target

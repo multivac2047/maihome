@@ -1,0 +1,23 @@
+# Stance classification. Replaces "sentiment", which cannot be computed here.
+#
+# The corpus is 129 messages, 39% of them questions addressed to a chatbot. A
+# mean-valence score over that is fabrication: a neutral question about bathroom
+# mould scores "neutral" and tells an asset owner nothing. What IS recoverable
+# is whether a respondent asserted a defect, asked an unresolved question, or
+# merely mentioned a topic — three signals with concrete operational meaning.
+#
+# No panel may be titled "Sentiment".
+version: "1.0.0"
+stances:
+  asserted_defect:
+    # The respondent states something IS wrong. Actionable for an asset owner.
+    nl: ["is koud", "te koud", "koelt", "werkt niet", "kapot", "lekt", "schimmel",
+         "vocht", "tocht", "te duur", "kan niet", "lukt niet", "probleem", "last van"]
+    en: ["is cold", "too cold", "doesn't work", "broken", "leaks", "mould",
+         "damp", "draught", "too expensive", "cannot", "problem", "suffer"]
+  info_request:
+    # An unresolved question. High count = an information gap, not a defect.
+    nl: ["hoe kan", "wat kan", "kan ik", "moet ik", "is het beter", "wat is",
+         "waarom", "welke", "mag ik", "?"]
+    en: ["how can", "what can", "should i", "is it better", "what is", "why",
+         "which", "may i", "?"]

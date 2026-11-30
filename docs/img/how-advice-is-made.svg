@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b75"/></marker>
+  </defs>
+  <rect width="1200" height="900" rx="18" fill="#ffffff"/>
+  <text x="600" y="54" text-anchor="middle" font-size="30" font-weight="700" fill="#14232f">How one piece of advice is made</text>
+  <text x="600" y="84" text-anchor="middle" font-size="16" fill="#5b6b75">Every message runs the same path. The answer is grounded in the resident's home, place and moment.</text>
+
+  <!-- 1 resident writes -->
+  <text x="60" y="130" font-size="14" font-weight="700" letter-spacing="1.5" fill="#2f7a4f">1 · THE RESIDENT WRITES</text>
+  <g font-size="15" fill="#14232f">
+    <rect x="60" y="142" width="340" height="52" rx="12" fill="#e3f1e8" stroke="#2f7a4f"/>
+    <text x="230" y="174" text-anchor="middle"><tspan font-weight="700">Text</tspan> in Dutch or English</text>
+    <rect x="430" y="142" width="340" height="52" rx="12" fill="#e3f1e8" stroke="#2f7a4f"/>
+    <text x="600" y="174" text-anchor="middle"><tspan font-weight="700">Voice note</tspan>, transcribed to text</text>
+    <rect x="800" y="142" width="340" height="52" rx="12" fill="#e3f1e8" stroke="#2f7a4f"/>
+    <text x="970" y="174" text-anchor="middle"><tspan font-weight="700">Photo</tspan>, encrypted, deleted in 14 days</text>
+  </g>
+  <path d="M600,198 L600,226" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- 2 safety -->
+  <text x="60" y="250" font-size="14" font-weight="700" letter-spacing="1.5" fill="#2c5f8a">2 · SAFETY FIRST</text>
+  <rect x="60" y="262" width="1080" height="58" rx="12" fill="#e3edf6" stroke="#2c5f8a"/>
+  <g font-size="15" fill="#14232f">
+    <text x="84" y="297"><tspan font-weight="700">Rate limit</tspan></text>
+    <text x="250" y="297"><tspan font-weight="700">Local guardrail</tspan>: off-topic, prompt injection, other people's data</text>
+    <text x="762" y="297"><tspan font-weight="700">Content check</tspan>: crisis gets 113 · 1813 · 112</text>
+  </g>
+  <path d="M600,324 L600,352" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- 3 context -->
+  <text x="60" y="376" font-size="14" font-weight="700" letter-spacing="1.5" fill="#0f6e74">3 · CONTEXT ASSEMBLED FOR THIS MESSAGE</text>
+  <g>
+    <rect x="60" y="388" width="252" height="232" rx="12" fill="#e1f0f0" stroke="#0f6e74"/>
+    <text x="80" y="420" font-size="17" font-weight="700" fill="#0f6e74">Home profile</text>
+    <text x="80" y="446" font-size="14" fill="#14232f">all 17 questionnaire answers</text>
+    <text x="80" y="474" font-size="13" fill="#3a4a53">country and postcode area</text>
+    <text x="80" y="494" font-size="13" fill="#3a4a53">home type and household</text>
+    <text x="80" y="514" font-size="13" fill="#3a4a53">heating, ventilation, windows</text>
+    <text x="80" y="534" font-size="13" fill="#3a4a53">electricity and utilities</text>
+    <text x="80" y="554" font-size="13" fill="#3a4a53">health needs, habits</text>
+    <text x="80" y="574" font-size="13" fill="#3a4a53">barriers and who decides</text>
+    <text x="80" y="604" font-size="12" font-style="italic" fill="#5b6b75">attached to every message</text>
+
+    <rect x="336" y="388" width="252" height="232" rx="12" fill="#e1f0f0" stroke="#0f6e74"/>
+    <text x="356" y="420" font-size="17" font-weight="700" fill="#0f6e74">Conversation memory</text>
+    <text x="356" y="446" font-size="14" fill="#14232f">the last 50 messages</text>
+    <text x="356" y="466" font-size="14" fill="#14232f">of this chat</text>
+    <text x="356" y="500" font-size="13" fill="#3a4a53">follow-up questions keep</text>
+    <text x="356" y="520" font-size="13" fill="#3a4a53">their thread, so "and in</text>
+    <text x="356" y="540" font-size="13" fill="#3a4a53">the bedroom?" makes sense</text>
+    <text x="356" y="604" font-size="12" font-style="italic" fill="#5b6b75">one memory per chat</text>
+
+    <rect x="612" y="388" width="252" height="232" rx="12" fill="#e1f0f0" stroke="#0f6e74"/>
+    <text x="632" y="420" font-size="17" font-weight="700" fill="#0f6e74">Place and moment</text>
+    <text x="632" y="446" font-size="14" fill="#14232f">from the 4-digit postcode area</text>
+    <text x="632" y="472" font-size="13" font-weight="700" fill="#14232f">Local weather now</text>
+    <text x="632" y="490" font-size="13" fill="#3a4a53">temperature, feels-like, humidity,</text>
+    <text x="632" y="508" font-size="13" fill="#3a4a53">wind (Open-Meteo)</text>
+    <text x="632" y="536" font-size="13" font-weight="700" fill="#14232f">Electricity price</text>
+    <text x="632" y="554" font-size="13" fill="#3a4a53">today and tomorrow, NL or BE,</text>
+    <text x="632" y="572" font-size="13" fill="#3a4a53">15-minute day-ahead (ENTSO-E)</text>
+    <text x="632" y="604" font-size="12" font-style="italic" fill="#5b6b75">never the town name</text>
+
+    <rect x="888" y="388" width="252" height="232" rx="12" fill="#e1f0f0" stroke="#0f6e74"/>
+    <text x="908" y="420" font-size="17" font-weight="700" fill="#0f6e74">Knowledge base</text>
+    <text x="908" y="446" font-size="14" fill="#14232f">5,770 expert-structured</text>
+    <text x="908" y="466" font-size="14" fill="#14232f">home measures</text>
+    <text x="908" y="500" font-size="13" fill="#3a4a53">searched by keyword across</text>
+    <text x="908" y="520" font-size="13" fill="#3a4a53">situation, scenario, advice</text>
+    <text x="908" y="548" font-size="13" fill="#3a4a53">ranked by usefulness, then</text>
+    <text x="908" y="568" font-size="13" fill="#3a4a53">feasibility, top 10 returned</text>
+    <text x="908" y="604" font-size="12" font-style="italic" fill="#5b6b75">scores from expert validation</text>
+  </g>
+  <g stroke="#5b6b75" stroke-width="2.5" fill="none">
+    <path d="M186,624 L186,650 L560,650 L560,676" marker-end="url(#a)"/>
+    <path d="M462,624 L462,650"/>
+    <path d="M738,624 L738,650 L640,650 L640,676" marker-end="url(#a)"/>
+    <path d="M1014,624 L1014,650 L738,650"/>
+  </g>
+
+  <!-- 4 agent -->
+  <text x="60" y="672" font-size="14" font-weight="700" letter-spacing="1.5" fill="#0f6e74">4 · THE AI AGENT</text>
+  <rect x="300" y="682" width="600" height="96" rx="14" fill="#0f6e74"/>
+  <text x="600" y="714" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">OpenAI gpt-4o through TU/e Portkey, hosted in the EU</text>
+  <text x="600" y="740" text-anchor="middle" font-size="14" fill="#e1f0f0">Claude (EU) as fallback · calls weather, price and advice tools</text>
+  <text x="600" y="762" text-anchor="middle" font-size="14" fill="#e1f0f0">answers only on home energy, comfort and health</text>
+  <path d="M600,782 L600,796 L320,796 L320,810" fill="none" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- 5 and 6 -->
+  <rect x="60" y="814" width="520" height="62" rx="12" fill="#e3edf6" stroke="#2c5f8a"/>
+  <text x="84" y="840" font-size="14" font-weight="700" letter-spacing="1.5" fill="#2c5f8a">5 · REPLY CHECK</text>
+  <text x="84" y="862" font-size="14" fill="#14232f">the local guardrail screens the answer before it is sent</text>
+  <rect x="620" y="814" width="520" height="62" rx="12" fill="#e3f1e8" stroke="#2f7a4f"/>
+  <text x="644" y="840" font-size="14" font-weight="700" letter-spacing="1.5" fill="#2f7a4f">6 · THE REPLY</text>
+  <text x="644" y="862" font-size="14" fill="#14232f">in the resident's language, as text and as spoken audio</text>
+  <path d="M582,845 L616,845" stroke="#5b6b75" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

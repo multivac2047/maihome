@@ -1,0 +1,50 @@
+{
+  "name": "MAI-Home Backup Failure Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maihome-backup-failure",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "bfa-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "maihome-backup-failure"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sendgrid.com/v3/mail/send",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "sendGridApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"personalizations\": [{\"to\": [{\"email\": \"safaee.pa@gmail.com\"}]}],\n  \"from\": {\"email\": \"project-mailbox@example.org\", \"name\": \"MAI-Home Backup Bot\"},\n  \"reply_to\": {\"email\": \"study-pi@university.example\"},\n  \"subject\": {{ JSON.stringify('[MAI-Home] Backup FAILED: ' + ($json.body.step || $json.step || 'unknown')) }},\n  \"content\": [{\n    \"type\": \"text/plain\",\n    \"value\": {{ JSON.stringify('MAI-Home automated backup failure.\\n\\nHost:      ' + ($json.body.host || $json.host || 'unknown') + '\\nTimestamp: ' + ($json.body.timestamp || $json.timestamp || '(none)') + '\\nStep:      ' + ($json.body.step || $json.step || '') + '\\nError:     ' + ($json.body.error || $json.error || '(empty)') + '\\nLog file:  ' + ($json.body.logfile || $json.logfile || '(none)') + '\\n\\nAction: SSH into the host, inspect the log file above, fix the cause, then run:\\n   sudo /data/maihomestorage/maihome/scripts/backup_db.sh\\nto verify.\\n\\n— MAI-Home Backup Bot') }}\n  }]\n}",
+        "options": {}
+      },
+      "id": "bfa-http",
+      "name": "Send via SendGrid API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 300],
+      "credentials": {
+        "sendGridApi": {"id": "3zs0encYfg7la0Cv", "name": "SendGrid account"}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "Send via SendGrid API", "type": "main", "index": 0}]]}
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "timezone": "Europe/Amsterdam"
+  }
+}

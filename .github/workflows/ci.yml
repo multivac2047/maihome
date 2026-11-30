@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate compose + docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: |
+          cd compose
+          cp .env.example .env
+          docker compose config > /dev/null
+          echo "::notice::docker compose config parsed successfully"
+
+      - name: Verify required docs exist
+        run: |
+          for f in README.md LICENSE CHANGELOG.md VERSION CONTRIBUTING.md SECURITY.md \
+                   docs/ARCHITECTURE.md docs/DEPLOYMENT.md docs/DECISIONS.md \
+                   compose/.env.example compose/docker-compose.yml compose/schema.sql; do
+            test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+          done
+          echo "::notice::All required docs present"
+
+      - name: Check no secrets in tracked files
+        run: |
+          # Fail if a known token pattern slipped in
+          if grep -rE '[0-9]{9,10}:AA[A-Za-z0-9_-]{30,}' --include='*.json' --include='*.yml' --include='*.md' --include='*.sql' .; then
+            echo "::error::Possible Telegram bot token found in tracked files"
+            exit 1
+          fi
+          echo "::notice::No obvious secrets detected"
+
+      - name: Markdown lint (soft)
+        continue-on-error: true
+        run: |
+          npm i -g markdownlint-cli
+          markdownlint '**/*.md' --ignore node_modules --ignore '.github/**' || true

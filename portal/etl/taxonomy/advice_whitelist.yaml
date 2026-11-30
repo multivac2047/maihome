@@ -1,0 +1,70 @@
+# Scenario whitelist for synthetic_advice.
+#
+# The corpus contains 123 distinct scenarios, 14 of them civil-defence content
+# (Bomb Attacks, Earthquakes, Chemical Attacks, Nuclear Power Plant Accidents,
+# War/Conflict Near Europe, ...). Those carry the HIGHEST feasibility scores in
+# the table — 9.70, 9.65, 9.57 — against roughly 8.5-8.8 for actual housing
+# measures. An unfiltered "top interventions" ranking would therefore advise a
+# housing association that its best investment is attack preparedness.
+#
+# This is a correctness requirement, not editorial polish. Anything not matched
+# here is excluded from the portal entirely.
+version: "1.1.0"
+mode: exclude_patterns
+exclude_patterns:
+  - "bomb"
+  - "terror"
+  - "chemical attack"
+  - "chemical plant"
+  - "nuclear"
+  - "earthquake"
+  - "landslide"
+  - "avalanche"
+  - "war"
+  - "conflict"
+  - "pandemic"
+  - "viral outbreak"
+  - "cyber-attack"
+  - "cyber attack"
+  - "infrastructure attack"
+  - "civil unrest"
+  - "riot"
+  - "evacuat"
+  # Second family, found when building the need->measure mapping. These are
+  # civil-contingency content too, and just as wrong as a first measure for a
+  # housing association: "Food Shortages" is not an energy-efficiency scenario.
+  - "wildfire"
+  - "industrial accident"
+  - "drought"
+  - "food shortage"
+  - "transportation system"
+  - "power outage"
+  - "grid failure"
+  - "flood"
+  - "storm"
+  - "extreme heatwave"
+  - "cold spell"
+  - "snow/ice"
+  - "volcan"
+
+# Matching the scenario NAME is a game of whack-a-mole and it was losing. 180
+# rows in 5 scenarios reached build 28 through the list above — Drone Attacks
+# (40), Tsunamis (40), Electricity Blackouts (40), Gas Supply Disruption (30),
+# Water System Failures (30) — carrying "practise safe escape routes from your
+# home" and "store bottled water" as measures for a housing association.
+#
+# The corpus has a structural discriminator the names do not. Every housing row
+# names a ROOM or a DEVICE in situation_or_location_or_device (Bathroom,
+# Ground-Source Heat Pump, ...); every civil-contingency row names one of
+# exactly three buckets ending in "Hazards" (Natural, Societal,
+# Technological/System). One pattern closes the whole family and cannot be
+# outflanked by a scenario nobody thought of.
+#
+# This mattered enough to fix now because the example measure on a need card is
+# no longer confined to a hand-picked scenario: it is ranked over the entire
+# library. Under the previous mapping these rows were unreachable by accident.
+# Measured on build 28, the closest hazard row to "Inefficient heating/cooling
+# or insulation" scored 0.625 against a winner at 0.684 — a 0.06 margin is not
+# a control.
+exclude_situation_patterns:
+  - "hazard"

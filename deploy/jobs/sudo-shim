@@ -1,0 +1,4 @@
+#!/bin/sh
+# The jobs container already runs as root; scripts that call `sudo [-n] cmd` just run cmd.
+[ "$1" = -n ] && shift
+exec "$@"

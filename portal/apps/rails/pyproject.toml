@@ -1,0 +1,37 @@
+[project]
+name = "maihome-rails"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.9",
+  # The rails themselves. Pinned to the minor the config was validated against:
+  # embeddings_only_similarity_threshold 0.44 was tuned against a specific
+  # scoring function in nemoguardrails/embeddings, so a library upgrade moves
+  # the threshold without touching the file that states it.
+  "nemoguardrails>=0.23,<0.24",
+  # AND THE EMBEDDING BACKEND, for exactly the same reason — which the pin above
+  # did not actually cover. nemoguardrails declares only `fastembed>=0.2.2`, with
+  # no upper bound, so pinning the rails library leaves the thing that produces
+  # the numbers free to move underneath it.
+  #
+  # It has already moved once. fastembed 0.8.0 emits, on every cold start:
+  #   "The model sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 now
+  #    uses mean pooling instead of CLS embedding. In order to preserve the
+  #    previous behaviour, consider either pinning fastembed version to 0.5.1..."
+  # Different pooling is a different vector for the same sentence, so it is a
+  # different score against every example in rails/*.co, and 0.44 was fitted on
+  # ONE of those two behaviours. The tightest real resident message clears the
+  # threshold by 0.027 (measured 2026-08-08, docs/NEMO_AUDIT.md), which is not
+  # enough headroom to absorb a change of pooling unnoticed.
+  #
+  # 0.8.x is the behaviour every measurement in docs/GUARDRAILS.md and
+  # docs/NEMO_AUDIT.md was taken against. Moving this line means re-running the
+  # threshold sweep, not just re-running the tests — the suite asserts decisions,
+  # and a small score shift changes margins long before it changes a verdict.
+  "fastembed>=0.8,<0.9",
+  # decide()/reply() live in tests/guardrails/conftest.py, which imports pytest
+  # at module scope. See the note at the top of maihome_rails/service.py.
+  "pytest>=8",
+]
